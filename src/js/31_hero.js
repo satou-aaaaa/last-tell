@@ -57,7 +57,7 @@ if(SETTINGS.look)SETTINGS.look=lookClean(SETTINGS.look);
   if(typeof o7==='function')c7.outro=function(){const a=o7.apply(this,arguments).slice();
     {const i=at(a,'ジンが初めて、あなたの名前を呼んだ');if(i>=0)a[i]=['','ジンが初めて、名前を呼んだ。']}
     ins(a,'ジンが手を開いた。スリーカード',[['','チップを数えずに、カードを返していた。']],true);
-    ins(a,'あなたの写真の隣に',[['','ここにいていい、と言われた気がした。']],true);
+    ins(a,'その隣に、あなたの写真',[['','ここにいていい、と言われた気がした。']],true);
     ins(a,'奥の卓に、灯りがついた',[{gotFit:7}],true);
     return a};
 })();
@@ -91,7 +91,7 @@ function heroLine(l){const st=$('stage'),bx=$('box');
 /* ---- 身なりの画面 ---- */
 const LOOK_HS_N={short:'短髪',sidepart:'横分け',crop:'刈り上げ',bob:'ボブ',ponytail:'ひとつ結び',curly:'巻き毛',afro:'アフロ',locs:'ロックス'};
 const LOOK_GL_N={'':'なし',round:'丸',square:'四角'};
-const LOOK_SIGN={2:'銀の扉',3:'月影',4:'天空',5:'地下の賭場',6:'王冠'};
+const LOOK_SIGN={"2":'銀の扉',"3":'月影',"4":'天空',"5":'地下の賭場',"6":"クラウン"};
 const LOOK_SIX=[LOOK_DEF,{face:'B',skin:6,hs:'locs',hair:1,gl:'',fit:'silver'},{face:'A',skin:4,hs:'crop',hair:1,gl:'square',fit:'moon'},
   {face:'B',skin:3,hs:'bob',hair:2,gl:'round',fit:'anchor'},{face:'A',skin:5,hs:'curly',hair:1,gl:'',fit:'sky'},{face:'B',skin:2,hs:'ponytail',hair:3,gl:'',fit:'crown'}];
 const fitHint=f=>f.need>=7?'卒業試験に受かるともらえる':`${LOOK_SIGN[f.need]}の看板を取るともらえる`;

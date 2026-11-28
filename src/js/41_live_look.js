@@ -1,25 +1,11 @@
 /* ---------- ライブポーカーらしい見た目（2026-10-15、satou「全部かなりいいですね」。research/ライブポーカーらしい見た目_実装仕様.md） ---------- */
 // 1.0 は案1〜案5（案5は止まった絵）。重さのため filter は使わない。動くのはバーン・めくり・飲み物だけ。
 // 札の動きや小物は、手の強さ・行動・テルと関係させない（選ぶのは LT.rand だけ）。状態は S.ll にまとめる。
-const FELT_PRINT={
-  '港のバー「錨亭」':        {ja:'錨亭',   en:'THE ANCHOR',      sub:'THE ANCHOR ・ HARBOR BAR'},
-  '錨亭、閉店後':            {ja:'錨亭',   en:'THE ANCHOR',      sub:'THE ANCHOR ・ AFTER HOURS'},
-  '古いクラブ「銀の扉」':    {ja:'銀の扉', en:'SILVER DOOR',     sub:'THE SILVER DOOR ・ CLUB'},
-  'ジャズクラブ「月影」':    {ja:'月影',   en:'MOONSHADE',       sub:'MOONSHADE ・ JAZZ CLUB'},
-  'ホテルのラウンジ「天空」':{ja:'天空',   en:'SKYLINE',         sub:'SKYLINE ・ HOTEL LOUNGE'},
-  '地下の賭場跡':            {ja:'',       en:'',                sub:''},            // 印刷なし（古いラシャ、すり切れ）
-  'ポーカールーム「王冠」':    {ja:'王冠',   en:'THE CROWN',       sub:'THE CROWN ・ POKER ROOM'},
-  '汐見の古い店「舫」':      {ja:'舫',     en:'MOORINGS',        sub:'MOORINGS ・ SHIOMI'},
-  '月影から、地下の賭場跡へ':{ja:'月影',   en:'MOONSHADE',       sub:'MOONSHADE ・ JAZZ CLUB'},
-};
+const FELT_PRINT={"港のバー「錨亭」":{ja:'錨亭',   en:'THE ANCHOR',      sub:'THE ANCHOR ・ HARBOR BAR'},"錨亭、閉店後":{ja:'錨亭',   en:'THE ANCHOR',      sub:'THE ANCHOR ・ AFTER HOURS'},"古いクラブ「銀の扉」":{ja:'銀の扉', en:'SILVER DOOR',     sub:'THE SILVER DOOR ・ CLUB'},"ジャズクラブ「月影」":{ja:'月影',   en:'MOONSHADE',       sub:'MOONSHADE ・ JAZZ CLUB'},"ホテルのラウンジ「天空」":{ja:'天空',   en:'SKYLINE',         sub:'SKYLINE ・ HOTEL LOUNGE'},"地下の賭場跡":{ja:'',       en:'',                sub:''},"ポーカールーム「クラウン」":{"ja":"クラウン","en":"THE CROWN","sub":"THE CROWN ・ POKER ROOM"},"汐見の古い店「舫」":{ja:'舫',     en:'MOORINGS',        sub:'MOORINGS ・ SHIOMI'},"月影から、地下の賭場跡へ":{ja:'月影',   en:'MOONSHADE',       sub:'MOONSHADE ・ JAZZ CLUB'}};
 // フリー対戦・はしご・日替わりなど ch.venue が無いときは「錨亭」。回想（CFG.flashback）は印刷なし。
 
 // 案4 カップホルダーの飲み物（お酒は出さない）
-const DRINK={
-  '港のバー「錨亭」':'coffee', '錨亭、閉店後':'tea', '古いクラブ「銀の扉」':'soda',
-  'ジャズクラブ「月影」':'tea', 'ホテルのラウンジ「天空」':'water', '地下の賭場跡':'coffee',
-  'ポーカールーム「王冠」':'water', '汐見の古い店「舫」':'tea', '月影から、地下の賭場跡へ':'coffee',
-};
+const DRINK={"港のバー「錨亭」":'coffee',"錨亭、閉店後":'tea',"古いクラブ「銀の扉」":'soda',"ジャズクラブ「月影」":'tea',"ホテルのラウンジ「天空」":'water',"地下の賭場跡":'coffee',"ポーカールーム「クラウン」":"water","汐見の古い店「舫」":'tea',"月影から、地下の賭場跡へ":'coffee'};
 const DRINK_LOOK={ // 上から見た丸：縁の色、中身の色
   coffee:{rim:'#e9e4da',fill:'#3b2414'}, tea:{rim:'#e9e4da',fill:'#9a5a22'},
   soda:{rim:'#9fb3b8',fill:'#6f9a98'},  water:{rim:'#9fb3b8',fill:'#7fa3a8'},   // v85 レビュー：白い丸だとボタンに見えるので、少し暗い青緑

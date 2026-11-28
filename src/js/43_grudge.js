@@ -4,17 +4,7 @@
 // 記録はどの卓でも（台本・回想・決めの一手は除く）。一言と打ち方の変化は twOn() の卓だけ（第1〜3章は記録だけ）。ジン・師匠・クロウは対象外。
 const GRUDGE_KEY='shisho-grudge',GRUDGE={potBB:30,hands:5,skip:['ジン','師匠','クロウ']};
 if(typeof SAVE_KEYS!=='undefined'&&!SAVE_KEYS.includes(GRUDGE_KEY))SAVE_KEYS.push(GRUDGE_KEY);
-const MF_GRUDGE={
-  'ゲン':{bluffed:'この前のブラフ、忘れてないからな',caught:'……あのときは見抜かれたな。今日は違うぞ',lost:'よう。また、もらいに来たのか'},
-  'ハル':{bluffed:'あれ、ブラフだったんでしょ。わかってるんだから',caught:'うう、前のは見られてた……',lost:'今日も、いい勝負しようね'},
-  'ロク':{bluffed:'……前の一枚、まだ考えている',caught:'見抜いたつもりか。一度だけだ',lost:'……座れ。続きだ'},
-  'セキ':{bluffed:'あのときは、きれいに降ろされましたね',caught:'前は、たしなみを欠きました。今日は気をつけます',lost:'またご一緒できて、うれしいですよ'},
-  'ミナ':{bluffed:'前のあれ、ブラフだったよね？ 次は降りないよ',caught:'前のは見られちゃった。今日は顔に出さない',lost:'また会ったね。今日も、取らせてもらう'},
-  'レイカ':{bluffed:'わたしを降ろしたこと、覚えてるわよ',caught:'見抜いた気でいるのね。……面白い',lost:'あら。また負けに来たの？'},
-  'ソウ':{bluffed:'あ、あのときの……お、落ち着け……',caught:'前のは、ば、ばれてた……',lost:'こ、今日もよろしくお願いします'},
-  'ケンジ':{bluffed:'前の、やられたよ。今日はコールするからな',caught:'見られてたか。仕事でもよく言われる',lost:'よっ。今日も一勝負'},
-  'ハヤト':{bluffed:'……前の、ブラフだったろ。わかってる',caught:'一回見抜いたくらいで、いい気になるなよ',lost:'……二代目。今日も、取る'},
-  '_':{bluffed:'この前は、うまく降ろされたな',caught:'前のは、見抜かれたな',lost:'また会ったな'}};
+const MF_GRUDGE={"ゲン":{bluffed:'この前のブラフ、忘れてないからな',caught:'……あのときは見抜かれたな。今日は違うぞ',lost:'よう。また、もらいに来たのか'},"ハル":{bluffed:'あれ、ブラフだったんでしょ。わかってるんだから',caught:'うう、前のは見られてた……',lost:'今日も、いい勝負しようね'},"ロク":{bluffed:'……前の一枚、まだ考えている',caught:'見抜いたつもりか。一度だけだ',lost:'……座れ。続きだ'},"セキ":{bluffed:'あのときは、きれいに降ろされましたね',caught:'前は、たしなみを欠きました。今日は気をつけます',lost:'またご一緒できて、うれしいですよ'},"ミナ":{bluffed:'前のあれ、ブラフだったよね？ 次は降りないよ',caught:'前のは見られちゃった。今日は顔に出さない',lost:'また会ったね。今日も、取らせてもらう'},"レイカ":{bluffed:'わたしを降ろしたこと、覚えてるわよ',caught:'見抜いた気でいるのね。……面白い',lost:'あら。また負けに来たの？'},"ソウ":{bluffed:'あ、あのときの……お、落ち着け……',caught:'前のは、ば、ばれてた……',lost:'こ、今日もよろしくお願いします'},"ケンジ":{"bluffed":'前の、やられたよ。今日はコールするからな',"caught":'見られてたか。仕事でもよく言われる',"lost":"よっ。今日もひと勝負"},"ハヤト":{bluffed:'……前の、ブラフだったろ。わかってる',caught:'一回見抜いたくらいで、いい気になるなよ',lost:'……二代目。今日も、取る'},"_":{bluffed:'この前は、うまく降ろされたな',caught:'前のは、見抜かれたな',lost:'また会ったな'}};
 function grudgeLoad(){const o=saveGet(GRUDGE_KEY,null);return o&&typeof o==='object'&&o.who&&typeof o.who==='object'?o:{v:1,who:{}}}
 function grudgeSave(o){saveSet(GRUDGE_KEY,o,1)}
 const grudgeRec=()=>!!S&&!!S.players&&!CFG.flashback&&!S.scriptAI&&!S.storyHand&&!S.finalHand;

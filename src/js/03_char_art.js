@@ -1,36 +1,9 @@
 /* ---------- キャラの立ち絵（SVG）：rank 1〜2 はかわいい、3以上はかっこいい ----------
    mood: normal / think / confident / worried / win / lose */
-const CHARS={
-  /* rank 1〜2：かわいい */
-  'ゲン':{rank:1,hair:'#4a3020',style:'buzz',cloth:'#4f8fe0',band:'#ff6b8b',blush:1,mouth:'open',eyes:'grin',anchor:1},
-  'ハル':{rank:1,hair:'#ff9fbe',style:'bob',cloth:'#ffd166',mouth:'smile',iris:'#d94f78',clip:'#ffffff'},
-  '店主':{rank:1,hair:'#7a4330',style:'bun',cloth:'#ffffff',apron:1,mouth:'smile',iris:'#7a4330'},
-  'タロウ':{rank:1,hair:'#4a3b2b',style:'buzz',cloth:'#ffc93c',mouth:'open',brow:'worry'},
-  'ミナ':{rank:2,hair:'#8d6be0',style:'long',cloth:'#38305c',mouth:'smile',iris:'#8d6be0',star:1,lash:1},
-  'ケンジ':{rank:2,hair:'#2b2d4a',style:'short',cloth:'#ff6b8b',mouth:'smile',tie:'#2b2d4a'},
-  'ミサキ':{rank:2,hair:'#c0763a',style:'long',cloth:'#7fd1ff',mouth:'smile',iris:'#a35a24',lash:1},
-  'ソウ':{rank:2,hair:'#5b4a8a',style:'short',cloth:'#7a2234',mouth:'smile',iris:'#5b4a8a',vest:1},
-  'あなた':{rank:2,hair:'#1c2533',style:'spiky',cloth:'#24344a',mouth:'smile',iris:'#2e3e52'},
-  /* rank 3以上：かっこいい */
-  'ロク':{rank:3,cool:'slick',hair:'#14151c',cloth:'#2a2c38',glow:'#e0344a',skin:'#e9cdb6',mustache:1,tie:'#7a1a26'},
-  'セキ':{rank:4,cool:'gent',hair:'#b9bfd0',cloth:'#1b1d27',glow:'#7fc8ff',skin:'#ecd3c0',monocle:1,bow:'#3a4a6a'},
-  'レイカ':{rank:4,cool:'lady',hair:'#1a1420',cloth:'#5a1830',glow:'#e2b65b',skin:'#f0d6c4',feather:1},
-  'ハヤト':{rank:4,cool:'rebel',hair:'#101118',cloth:'#e9e6df',glow:'#a3243a',skin:'#e6c8b0',openShirt:1},
-  'クロウ':{rank:5,cool:'crow',hair:'#0e0f14',cloth:'#121318',glow:'#c9d3e0',skin:'#ead2c2',gloves:1,tie:'#0b0c10',vest:'#1c1d24'},
-  'ジン':{rank:5,cool:'master',hair:'#e9e6df',cloth:'#2b2119',glow:'#e2b65b',skin:'#e4c3a6',beard:1,scar:1},
-  /* 店の常連24人と入港した船の客6人（絵は REAL。ここは★だけ） */
-  'マツ':{rank:1},'ナギ':{rank:1},'アデ':{rank:3},'マリア':{rank:3},'ヨシオ':{rank:2},'リン':{rank:1},'ハンナ':{rank:3},'ラジ':{rank:2},'カズ':{rank:2},'サヤ':{rank:2},'ウォルター':{rank:4},'スミン':{rank:2},'シオン':{rank:3},'アキラ':{rank:2},'ルカ':{rank:2},'アイシャ':{rank:3},'ガン':{rank:2},'ドク':{rank:3},'ベン':{rank:3},'ミン':{rank:2},'レン':{rank:1},'イオリ':{rank:3},'ソフィア':{rank:4},'タケル':{rank:4},
-  'クワメ':{rank:3},'イネス':{rank:2},'ラース':{rank:2},'ファティマ':{rank:3},'メイ':{rank:2},'オリビア':{rank:2},
-  /* chars.js に無い5人（今の値を残す。cool の種類は近いものを割り当て） */
-  'クロダ':{rank:3,cool:'slick',hair:'#16171d',cloth:'#0d0e12',glow:'#9fd8ff',skin:'#e8cbb2',tie:'#16171d'},
-  'カオル':{rank:3,cool:'lady',hair:'#5a2b2b',cloth:'#2b1830',glow:'#ff9fbe',skin:'#f0d6c4'},
-  'テツ':{rank:2,hair:'#6b5a3a',style:'short',cloth:'#7a8a5a',mouth:'open'},
-  'ゴウ':{rank:3,cool:'rebel',hair:'#3b2416',cloth:'#4a1d26',glow:'#ff8a3d',skin:'#e6c3a4'},
-  '若き日のジン':{rank:5,cool:'master',hair:'#5b4b3c',cloth:'#1e1914',glow:'#e2b65b',skin:'#e8cab0',scar:1},
-};
+const CHARS={"ゲン":{rank:1,hair:'#4a3020',style:'buzz',cloth:'#4f8fe0',band:'#ff6b8b',blush:1,mouth:'open',eyes:'grin',anchor:1},"ハル":{rank:1,hair:'#ff9fbe',style:'bob',cloth:'#ffd166',mouth:'smile',iris:'#d94f78',clip:'#ffffff'},"店主":{rank:1,hair:'#7a4330',style:'bun',cloth:'#ffffff',apron:1,mouth:'smile',iris:'#7a4330'},"タロウ":{rank:1,hair:'#4a3b2b',style:'buzz',cloth:'#ffc93c',mouth:'open',brow:'worry'},"ミナ":{rank:2,hair:'#8d6be0',style:'long',cloth:'#38305c',mouth:'smile',iris:'#8d6be0',star:1,lash:1},"ケンジ":{rank:2,hair:'#2b2d4a',style:'short',cloth:'#ff6b8b',mouth:'smile',tie:'#2b2d4a'},"ミサキ":{rank:2,hair:'#c0763a',style:'long',cloth:'#7fd1ff',mouth:'smile',iris:'#a35a24',lash:1},"ソウ":{rank:2,hair:'#5b4a8a',style:'short',cloth:'#7a2234',mouth:'smile',iris:'#5b4a8a',vest:1},"あなた":{rank:2,hair:'#1c2533',style:'spiky',cloth:'#24344a',mouth:'smile',iris:'#2e3e52'},"ロク":{rank:3,cool:'slick',hair:'#14151c',cloth:'#2a2c38',glow:'#e0344a',skin:'#e9cdb6',mustache:1,tie:'#7a1a26'},"セキ":{rank:4,cool:'gent',hair:'#b9bfd0',cloth:'#1b1d27',glow:'#7fc8ff',skin:'#ecd3c0',monocle:1,bow:'#3a4a6a'},"レイカ":{rank:4,cool:'lady',hair:'#1a1420',cloth:'#5a1830',glow:'#e2b65b',skin:'#f0d6c4',feather:1},"ハヤト":{rank:4,cool:'rebel',hair:'#101118',cloth:'#e9e6df',glow:'#a3243a',skin:'#e6c8b0',openShirt:1},"クロウ":{rank:5,cool:'crow',hair:'#0e0f14',cloth:'#121318',glow:'#c9d3e0',skin:'#ead2c2',gloves:1,tie:'#0b0c10',vest:'#1c1d24'},"ジン":{rank:5,cool:'master',hair:'#e9e6df',cloth:'#2b2119',glow:'#e2b65b',skin:'#e4c3a6',beard:1,scar:1},"マツ":{rank:1},"ナギ":{rank:1},"ダイチ":{"rank":3},"チヅル":{"rank":3},"ヨシオ":{rank:2},"リン":{rank:1},"フミ":{"rank":3},"コウタ":{"rank":2},"カズ":{rank:2},"サヤ":{rank:2},"ノボル":{"rank":4},"カナデ":{"rank":2},"シオン":{rank:3},"アキラ":{rank:2},"ワタル":{"rank":2},"トモエ":{"rank":3},"タクミ":{"rank":2},"ドク":{rank:3},"イワオ":{"rank":3},"ジュン":{"rank":2},"レン":{rank:1},"イオリ":{rank:3},"マドカ":{"rank":4},"タケル":{rank:4},"クワメ":{rank:3},"イネス":{rank:2},"ラース":{rank:2},"ファティマ":{rank:3},"メイ":{rank:2},"オリビア":{rank:2},"クロダ":{rank:3,cool:'slick',hair:'#16171d',cloth:'#0d0e12',glow:'#9fd8ff',skin:'#e8cbb2',tie:'#16171d'},"カオル":{rank:3,cool:'lady',hair:'#5a2b2b',cloth:'#2b1830',glow:'#ff9fbe',skin:'#f0d6c4'},"テツ":{rank:2,hair:'#6b5a3a',style:'short',cloth:'#7a8a5a',mouth:'open'},"ゴウ":{rank:3,cool:'rebel',hair:'#3b2416',cloth:'#4a1d26',glow:'#ff8a3d',skin:'#e6c3a4'},"若き日のジン":{rank:5,cool:'master',hair:'#5b4b3c',cloth:'#1e1914',glow:'#e2b65b',skin:'#e8cab0',scar:1},"老人":{"rank":5,"cool":"master","hair":"#e9e6df","cloth":"#2b2119","glow":"#e2b65b","skin":"#e4c3a6","beard":1,"scar":1},"師匠":{"rank":4},"カイ":{"rank":2},"ミヤコ":{"rank":3},"ソウゲン":{"rank":4},"アカネ":{"rank":4},"ゴロウ":{"rank":3},"タダシ":{"rank":4},"シオリ":{"rank":2},"イサナ":{"rank":5},"ミチ":{"rank":4},"ヨシキ":{"rank":3},"ハツ":{"rank":5},"キリ":{"rank":4},"若き日のイサナ":{"rank":5},"若き日のタダシ":{"rank":4},"若き日のショウ":{"rank":5},"若き日のロク":{"rank":3},"ナツ":{"rank":1},"ショウ":{"rank":5}};
 CHARS['老人']=CHARS['ジン'];
 // 店の常連（モブ）。store: 1錨亭 2銀の扉 3月影 4天空 5地下 6王冠
-const MOBS={'マツ':{store:1,style:'nit'},'ナギ':{store:1,style:'station'},'アデ':{store:1,style:'tight'},'マリア':{store:1,style:'tight2'},'ヨシオ':{store:2,style:'normal'},'リン':{store:2,style:'tight2'},'ハンナ':{store:2,style:'tight'},'ラジ':{store:2,style:'station'},'カズ':{store:3,style:'normal'},'サヤ':{store:3,style:'tight'},'ウォルター':{store:3,style:'normal'},'スミン':{store:3,style:'normal'},'シオン':{store:4,style:'tight'},'アキラ':{store:4,style:'tight2'},'ルカ':{store:4,style:'liar2'},'アイシャ':{store:4,style:'tight'},'ガン':{store:5,style:'liar2'},'ドク':{store:5,style:'nit'},'ベン':{store:5,style:'nit'},'ミン':{store:5,style:'liar2'},'レン':{store:6,style:'station'},'イオリ':{store:6,style:'tight2'},'ソフィア':{store:6,style:'tight2'},'タケル':{store:6,style:'tight'}};
+const MOBS={"マツ":{store:1,style:'nit'},"ナギ":{store:1,style:'station'},"ダイチ":{"store":1,"style":"tight"},"チヅル":{"store":1,"style":"tight2"},"ヨシオ":{store:2,style:'normal'},"リン":{store:2,style:'tight2'},"フミ":{"store":2,"style":"tight"},"コウタ":{"store":2,"style":"station"},"カズ":{store:3,style:'normal'},"サヤ":{store:3,style:'tight'},"ノボル":{"store":3,"style":"normal"},"カナデ":{"store":3,"style":"normal"},"シオン":{store:4,style:'tight'},"アキラ":{store:4,style:'tight2'},"ワタル":{"store":4,"style":"liar2"},"トモエ":{"store":4,"style":"tight"},"タクミ":{"store":5,"style":"liar2"},"ドク":{store:5,style:'nit'},"イワオ":{"store":5,"style":"nit"},"ジュン":{"store":5,"style":"liar2"},"レン":{store:6,style:'station'},"イオリ":{store:6,style:'tight2'},"マドカ":{"store":6,"style":"tight2"},"タケル":{store:6,style:'tight'}};
 // 入港した船の客（フリー対戦だけ、第3章クリア後。日付で1人）
 const SHIP={'クワメ':{port:'テマ',lang:'英語',style:'tight'},'イネス':{port:'リスボン',lang:'ポルトガル語',style:'normal'},'ラース':{port:'ベルゲン',lang:'ノルウェー語',style:'nit'},'ファティマ':{port:'タンジェ',lang:'アラビア語',style:'tight2'},'メイ':{port:'シンガポール',lang:'英語',style:'normal'},'オリビア':{port:'ハリファックス',lang:'英語',style:'tight'}};
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);

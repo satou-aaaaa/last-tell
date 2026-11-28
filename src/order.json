@@ -125,5 +125,7 @@
  "js/55_pc_hand.js",
  "js/56_pc_big.js",
  "js/57_pc_touch.js",
+ "js/98_godot_sync.js",
+ "js/98b_godot_glue.js",
  "99_tail.html"
 ]

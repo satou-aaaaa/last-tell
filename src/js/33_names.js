@@ -2,30 +2,9 @@
 // ふだんの名札は名前を出さない。動いた時・声を出した時・タップした時だけ、名札の上の行に呼び名が少し出る。
 // 呼び名は、知っている相手なら名前、知らない相手（顔なじみ帳のページが開く前の常連・初日の船の客）なら見た目の呼び名。
 // 名札は .nm の中だけを直す（.tag／.chp／.mystack は触らない）。保存キーは増やさない。
-const LOOKNAME={
-  'マツ':{ja:'丸眼鏡',en:'Round specs'},'ナギ':{ja:'黄色い髪留め',en:'Yellow hair tie'},'アデ':{ja:'紺の作業着',en:'Navy workwear'},'マリア':{ja:'金のネックレス',en:'Gold necklace'},
-  'ヨシオ':{ja:'角眼鏡',en:'Square specs'},'リン':{ja:'ミントのシャツ',en:'Mint tee'},'ハンナ':{ja:'緑の作業着',en:'Green workwear'},'ラジ':{ja:'からし色の上着',en:'Mustard jacket'},
-  'カズ':{ja:'紫の上着',en:'Purple jacket'},'サヤ':{ja:'白いニット',en:'White knit'},'ウォルター':{ja:'茶色の上着',en:'Brown jacket'},'スミン':{ja:'銀のピアス',en:'Silver earrings'},
-  'シオン':{ja:'青緑のシャツ',en:'Teal shirt'},'アキラ':{ja:'赤い上着',en:'Red jacket'},'ルカ':{ja:'巻き毛',en:'Curly hair'},'アイシャ':{ja:'青緑のスカーフ',en:'Teal scarf'},
-  'ガン':{ja:'赤いシャツ',en:'Red tee'},'ドク':{ja:'口ひげ',en:'Moustache'},'ベン':{ja:'茶色のニット',en:'Brown knit'},'ミン':{ja:'橙のワッペン',en:'Orange patch'},
-  'レン':{ja:'水色のシャツ',en:'Light-blue tee'},'イオリ':{ja:'灰色のニット',en:'Grey knit'},'ソフィア':{ja:'銀のネックレス',en:'Silver necklace'},'タケル':{ja:'黒いスーツ',en:'Black suit'},
-  'クワメ':{ja:'黄色いシャツ',en:'Yellow tee'},'イネス':{ja:'紺のニット',en:'Navy knit'},'ラース':{ja:'赤いニット',en:'Red knit'},'ファティマ':{ja:'金のピアス',en:'Gold earrings'},
-  'メイ':{ja:'桃色のシャツ',en:'Pink tee'},'オリビア':{ja:'赤縁の眼鏡',en:'Red-rimmed specs'}};
+const LOOKNAME={"マツ":{ja:'丸眼鏡',en:'Round specs'},"ナギ":{ja:'黄色い髪留め',en:'Yellow hair tie'},"ダイチ":{"ja":"紺の作業着","en":"Navy workwear"},"チヅル":{"ja":"金のネックレス","en":"Gold necklace"},"ヨシオ":{ja:'角眼鏡',en:'Square specs'},"リン":{ja:'ミントのシャツ',en:'Mint tee'},"フミ":{"ja":"緑の作業着","en":"Green workwear"},"コウタ":{"ja":"からし色の上着","en":"Mustard jacket"},"カズ":{ja:'紫の上着',en:'Purple jacket'},"サヤ":{"ja":"白い長袖","en":"White long sleeve"},"ノボル":{"ja":"茶色の上着","en":"Brown jacket"},"カナデ":{"ja":"銀のピアス","en":"Silver earrings"},"シオン":{"ja":"黒いコート","en":"Black coat"},"アキラ":{ja:'赤い上着',en:'Red jacket'},"ワタル":{"ja":"巻き毛","en":"Curly hair"},"トモエ":{"ja":"紺の上着","en":"Navy jacket"},"タクミ":{"ja":"赤いシャツ","en":"Red tee"},"ドク":{ja:'口ひげ',en:'Moustache'},"イワオ":{"ja":"黒いシャツ","en":"Black shirt"},"ジュン":{"ja":"灰色の上着","en":"Grey jacket"},"レン":{ja:'水色のシャツ',en:'Light-blue tee'},"イオリ":{"ja":"濃い灰色の長袖","en":"Charcoal long sleeve"},"マドカ":{"ja":"銀のネックレス","en":"Silver necklace"},"タケル":{ja:'黒いスーツ',en:'Black suit'},"クワメ":{ja:'黄色いシャツ',en:'Yellow tee'},"イネス":{ja:'紺のニット',en:'Navy knit'},"ラース":{ja:'赤いニット',en:'Red knit'},"ファティマ":{ja:'金のピアス',en:'Gold earrings'},"メイ":{ja:'桃色のシャツ',en:'Pink tee'},"オリビア":{ja:'赤縁の眼鏡',en:'Red-rimmed specs'}};
 // 名乗りのひと言（知らない相手が知っている相手に変わる時に1回だけ）。お金の話・「夜」は入れない
-const INTRO_LINE={
-  'マツ':{ja:'マツだ。……覚えとくといい',en:'Matsu. ...Worth remembering.'},'ナギ':{ja:'ナギ！ 港で働いてるよ',en:'Nagi! I work at the docks.'},
-  'アデ':{ja:'アデだ。船が出るまで、よろしく',en:'Ade. Till my ship leaves.'},'マリア':{ja:'マリアよ。ふうん、続くのね',en:"Maria. Hm, you're sticking around."},
-  'ヨシオ':{ja:'ヨシオです。以後お見知りおきを',en:'Yoshio. A pleasure.'},'リン':{ja:'リン、です。よろしく……',en:"I'm Rin... nice to meet you."},
-  'ハンナ':{ja:'……ハンナ。',en:'...Hanna.'},'ラジ':{ja:'ラジだ。そろそろ名前くらいはな',en:'Raj. About time we swapped names.'},
-  'カズ':{ja:'カズでいいよ',en:'Just call me Kazu.'},'サヤ':{ja:'サヤです。顔、覚えました',en:'Saya. I remember your face.'},
-  'ウォルター':{ja:'ウォルターだ。いい卓だな',en:'Walter. Good table.'},'スミン':{ja:'スミン。よろしく',en:'Sumin. Hey.'},
-  'シオン':{ja:'シオンよ',en:'Shion.'},'アキラ':{ja:'アキラ。覚えといて',en:'Akira. Remember it.'},'ルカ':{ja:'ルカだ。また会ったな',en:'Luca. We meet again.'},
-  'アイシャ':{ja:'アイシャです。よろしく',en:'Aisha. Nice to meet you.'},'ガン':{ja:'ガンだ！ がはは',en:'Gan! Ha!'},'ドク':{ja:'皆はドクと呼ぶ',en:'They call me Doc.'},
-  'ベン':{ja:'ベンだ',en:'Ben.'},'ミン':{ja:'ミンっす。よろしく',en:'Min. Good to meet you.'},'レン':{ja:'あ、レンです！',en:"Oh, I'm Ren!"},
-  'イオリ':{ja:'イオリ。……それだけ',en:"Iori. ...That's all."},'ソフィア':{ja:'ソフィアよ。お見知りおきを',en:'Sofia. Charmed.'},'タケル':{ja:'（メモ）タケル',en:'(note) Takeru'},
-  'クワメ':{ja:'クワメだ。よろしくな',en:'Kwame. Good to meet you.'},'イネス':{ja:'イネスよ。リスボンから',en:'Inês. From Lisbon.'},
-  'ラース':{ja:'ラースだ。ベルゲンから来た',en:'Lars. Came from Bergen.'},'ファティマ':{ja:'ファティマ。よろしくね',en:'Fatima. Nice to meet you.'},
-  'メイ':{ja:'メイだよ。よろしく！',en:"I'm Mei. Hi!"},'オリビア':{ja:'オリビアです。いい卓ね',en:'Olivia. Lovely table.'}};
+const INTRO_LINE={"マツ":{ja:'マツだ。……覚えとくといい',en:'Matsu. ...Worth remembering.'},"ナギ":{ja:'ナギ！ 港で働いてるよ',en:'Nagi! I work at the docks.'},"ダイチ":{"ja":"ダイチだ。船が出るまで、よろしく","en":"Daichi. Till my ship leaves."},"チヅル":{"ja":"チヅルよ。ふうん、続くのね","en":"Chizuru. Hm, you're sticking around."},"ヨシオ":{ja:'ヨシオです。以後お見知りおきを',en:'Yoshio. A pleasure.'},"リン":{ja:'リン、です。よろしく……',en:"I'm Rin... nice to meet you."},"フミ":{"ja":"……フミ。","en":"...Fumi."},"コウタ":{"ja":"コウタだ。そろそろ名前くらいはな","en":"Kota. About time we swapped names."},"カズ":{ja:'カズでいいよ',en:'Just call me Kazu.'},"サヤ":{ja:'サヤです。顔、覚えました',en:'Saya. I remember your face.'},"ノボル":{"ja":"ノボルだ。いい卓だな","en":"Noboru. Good table."},"カナデ":{"ja":"カナデ。よろしく","en":"Kanade. Hey."},"シオン":{ja:'シオンよ',en:'Shion.'},"アキラ":{ja:'アキラ。覚えといて',en:'Akira. Remember it.'},"ワタル":{"ja":"ワタルだ。また会ったな","en":"Wataru. We meet again."},"トモエ":{"ja":"トモエです。よろしく","en":"Tomoe. Nice to meet you."},"タクミ":{"ja":"タクミだ！ がはは","en":"Gan! Ha!"},"ドク":{ja:'皆はドクと呼ぶ',en:'They call me Doc.'},"イワオ":{"ja":"イワオだ","en":"Iwao."},"ジュン":{"ja":"ジュンっす。よろしく","en":"Jun. Good to meet you."},"レン":{ja:'あ、レンです！',en:"Oh, I'm Ren!"},"イオリ":{ja:'イオリ。……それだけ',en:"Iori. ...That's all."},"マドカ":{"ja":"マドカよ。お見知りおきを","en":"Madoka. Charmed."},"タケル":{ja:'（メモ）タケル',en:'(note) Takeru'},"クワメ":{ja:'クワメだ。よろしくな',en:'Kwame. Good to meet you.'},"イネス":{ja:'イネスよ。リスボンから',en:'Inês. From Lisbon.'},"ラース":{ja:'ラースだ。ベルゲンから来た',en:'Lars. Came from Bergen.'},"ファティマ":{ja:'ファティマ。よろしくね',en:'Fatima. Nice to meet you.'},"メイ":{ja:'メイだよ。よろしく！',en:"I'm Mei. Hi!"},"オリビア":{ja:'オリビアです。いい卓ね',en:'Olivia. Lovely table.'}};
 const NM_SHOW=1800;   // 呼び名が出ている時間（ms）
 const nmEn=()=>typeof SETTINGS!=='undefined'&&SETTINGS.lang==='en';
 // 卓に着く前の「誰に聞く？」で話を聞いた相手は、名前を知っている（このページを開いている間）

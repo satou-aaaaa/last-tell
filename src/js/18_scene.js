@@ -1,12 +1,11 @@
 /* ---------- 会話シーン ---------- */
 let SC=null;
 /* ---------- 会話の背景：店ごとに canvas で描く（改善提案 §7） ---------- */
-const VENUE_BG={'港のバー「錨亭」':'anchor','錨亭、閉店後':'anchor_closed','古いクラブ「銀の扉」':'silver','ジャズクラブ「月影」':'moon',
- 'ホテルのラウンジ「天空」':'sky','地下の賭場跡':'den','ポーカールーム「王冠」':'crown','汐見の古い店「舫」':'moyai','月影から、地下の賭場跡へ':'moon'};
+const VENUE_BG={"港のバー「錨亭」":'anchor',"錨亭、閉店後":'anchor_closed',"古いクラブ「銀の扉」":'silver',"ジャズクラブ「月影」":'moon',"ホテルのラウンジ「天空」":'sky',"地下の賭場跡":'den',"ポーカールーム「クラウン」":"crown","汐見の古い店「舫」":'moyai',"月影から、地下の賭場跡へ":'moon',"岬の古い店「潮境」":"shiozakai","定期船「白波丸」の談話室":"hakuha","島の古い店「磯笛」":"isobue","潮境の大広間":"shiozakai_hall","潮境、閉店後":"shiozakai_closed","灯ノ崎の古い店「ともしび」":"tomoshibi","「ともしび」、閉店後":"tomoshibi_closed","「ともしび」の奥の部屋":"tomoshibi_back","四十年前の錨亭":"anchor_old","港の倉庫の奥":"souko","開いたばかりの「月影」":"moon_open","港の公会堂":"kokaido","四十年前の錨亭、閉店後":"anchor_old_closed","南浦の網小屋":"amigoya","南浦の桟橋の店":"sanbashi"};
 // 会話の途中で店が変わる章：この言葉で始まる地の文から、次の背景にする
-const VENUE_BG_SHIFT={'月影から、地下の賭場跡へ':['地下の賭場跡。','den']};
+const VENUE_BG_SHIFT={"月影から、地下の賭場跡へ":['地下の賭場跡。','den'],"潮境、閉店後":["翌朝。連絡船を二度乗り継いで、錨亭に帰った。","anchor"]};
 // 幕間（そのころ）は、いちばん近い店の背景
-const VENUE_BG_IL={'銀の扉、閉店後':'silver','地下の賭場跡':'den','王冠、最上階':'crown','錨亭の前':'anchor'};
+const VENUE_BG_IL={"銀の扉、閉店後":'silver',"地下の賭場跡":'den',"クラウン、最上階":"crown","錨亭の前":'anchor'};
 const VBG_CACHE={},VBG_MS={},VBG={base:null,cur:null,o:'',up:false,fin:false,shift:null};
 function venueDraw(x,W,H,key,up){
   let sd=7;for(const c of key)sd=(sd*31+c.charCodeAt(0))%2147483647;

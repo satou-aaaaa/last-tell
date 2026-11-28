@@ -54,13 +54,7 @@ function showHelp(tab){
   const t=$('btnTour');if(t)t.onclick=()=>{h.hidden=true;startTour()};
 }
 // 卓の上の案内（初めて対戦するときに一度だけ。「？」からいつでも見られる）
-const TOUR=[
-  ['#mine .hold','あなたの手札','伏せた2枚をタップすると、めくって見られます。'],
-  ['#boardCards','場のカード','フロップ・ターン・リバーで、全員が使えるカードが並びます。'],
-  ['#potSign','ポット','このハンドで賭けられたチップの合計です。勝った人がもらいます。'],
-  ['#plate1','相手','名札に持ち点が出ます。頭の上には、セリフやクセが出ます。'],
-  ['#controls','あなたの番','フォールド・チェック／コール・レイズから選びます。迷ったら、上の「？」で役の一覧を見られます。'],
-];
+const TOUR=[['#mine .hold',"あなたのハンド",'伏せた2枚をタップすると、めくって見られます。'],['#boardCards','場のカード','フロップ・ターン・リバーで、全員が使えるカードが並びます。'],['#potSign','ポット','このハンドで賭けられたチップの合計です。勝った人がもらいます。'],['#plate1','相手','名札に持ち点が出ます。頭の上には、セリフやクセが出ます。'],['#controls','あなたの番','フォールド・チェック／コール・レイズから選びます。迷ったら、上の「？」で役の一覧を見られます。'],["#controls","あなたの番","フォールド・チェック／コール・レイズから選びます。迷ったら、左上の「≡」から役の一覧を見られます。"]];
 let tourI=-1;
 function startTour(){tourI=0;renderTour()}
 function endTour(){tourI=-1;$('tour').hidden=true;{const t=$('table');if(t&&!$('game').hidden&&t.getBoundingClientRect().top<0)window.scrollTo({top:Math.max(0,t.getBoundingClientRect().top+scrollY-4),behavior:'auto'})}document.querySelectorAll('.tourhl').forEach(e=>e.classList.remove('tourhl'));try{guideSet({done:true})}catch(e){}}
