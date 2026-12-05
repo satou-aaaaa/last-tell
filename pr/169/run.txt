@@ -1,0 +1,5 @@
+branch: dependabot/npm_and_yarn/qa/qa-d6e1baa17c
+sha: 898edd02744773e161bf80077af2f715c6a3b3cf
+run: https://github.com/satou-aaaaa/last-tell/actions/runs/46745265683
+full: false
+at: 2026-12-01T21:22:20Z

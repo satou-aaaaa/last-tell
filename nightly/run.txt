@@ -1,0 +1,5 @@
+branch: main
+sha: 6ca1c5cdfa3665e2d48b770807061d7ee7581f30
+run: https://github.com/satou-aaaaa/last-tell/actions/runs/47455887248
+full: nightly
+at: 2026-12-05T00:55:38Z
