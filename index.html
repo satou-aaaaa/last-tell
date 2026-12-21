@@ -2476,7 +2476,7 @@ h3.chfold::before{content:attr(data-mark) ' ';opacity:.8}
 
 <script>
 // ===== 版とリンク（ドメインが決まったら LINKS を差し替え）=====
-const APP_VERSION='0.98.16';
+const APP_VERSION='0.98.17';
 const LINKS={privacy:'privacy.html',terms:'terms.html',support:'support.html',survey:'https://docs.google.com/forms/d/e/1FAIpQLSepuCk6Ob2-hwcnmLYWZLmOt-EFouCh_sYLLpP9qXJHjfCiog/viewform'};   // survey：テスト版の感想アンケート（2026-10-14 satou さんのフォーム。空にすると押せなくなる）
 // Web版の既定。アプリ版（Capacitor）はこれを上書きする
 window.LT_PLATFORM=window.LT_PLATFORM||{
@@ -4093,7 +4093,7 @@ BANTER_REACT.streak.push(
 BANTER_REACT.suckout.push(
  {l:[['ケンジ','うわ、最後の一枚で……'],['ミサキ','……ポーカーだね']]},
  {l:[['ハル','さ、最後で……'],['ロク','……カードは数えられん']]},
- {l:[['ゲン','来た来た来たあ！最後の一枚だ！']]},
+ {l:[['ゲン','うおお、最後の一枚！']]},
  {l:[['タロウ','見てるだけで、心臓が……'],['ケンジ','お前の勝負じゃねえって']]},
  {p2:1,l:[['ミヤコ','……海と同じさ。最後の波は、わからない']]},
  {p2:1,l:[['カイ','うわ、最後で……'],['ハヤト','だから、待つんだよ']]}
@@ -5778,9 +5778,16 @@ function placeDealer(){
 
 /* ---------- ディーラーの声・演出 ---------- */
 let dcallT=0;
+// 見れば分かる決まり文句（通りの名前・打った手・勝った人・ポットの行き先）は出さない（PC 版 voice.gd DEALER_MUTE・table.gd dealer_say。
+// 2026-11-23 satou「ディーラーはほとんど喋らなくてよい。BBお願いします、くらいなら本物っぽい」）。末の額を除いて見る。「叩いたので、チェックです」など決まりの説明は出す。
+// 英語の文は 46_act_word（呼び名）・47_video_fixes（勝ち）が直接作るので、その形も見る。出したら true
+const DEALER_MUTE=/^(フロップ|ターン|リバー|ショーダウン|ハンドをオープン|オールイン|2回めくります|1回めくります)$|(チェック|コール|ベット|レイズ|フォールド|オールイン)$|の勝ちです$|^ポットは.*へ$/;
+const DEALER_MUTE_EN=/(, (fold|check|call|all-in|bet|raise to))$|^(You win|.* wins) with |^Pot goes to /;
+function dealerMuted(text){const x=String(text||'').replace(/[、 ]?[0-9][0-9,]*$/,'');return (DEALER_MUTE.test(x)&&!x.includes('ので'))||DEALER_MUTE_EN.test(x)}
 function dealerSay(text){
+  if(dealerMuted(text))return false;
   const d=$('dcall');d.textContent=text;d.style.animationDuration=(1.3*SPEED())+'s';d.classList.remove('go');void d.offsetWidth;d.classList.add('go');try{if(typeof dcallPlace==='function'){dcallPlace();setTimeout(()=>{try{if(d.classList.contains('go'))dcallPlace()}catch(e){}},250*SPEED())}}catch(e){}
-  clearTimeout(dcallT);dcallT=setTimeout(()=>d.classList.remove('go'),1300*SPEED());
+  clearTimeout(dcallT);dcallT=setTimeout(()=>d.classList.remove('go'),1300*SPEED());return true
 }
 /* ポットのチップを勝った人の席へすべらせる */
 function potFly(from,amount){
@@ -6974,7 +6981,8 @@ function cpuDecide0(i){
 // ===== 対戦相手との会話（案A〜E）。第4章以降とフリー対戦だけ（CFG.tells）。第1〜3章は通らない =====
 const talkSet=()=>SETTINGS.talk==='off'||SETTINGS.talk==='less'?SETTINGS.talk:'on';
 const talkOK=()=>!!CFG.tells&&!CFG.flashback&&talkSet()!=='off';
-const talkSay=(p,line,k)=>{p.say={seq:(S.saySeq=(S.saySeq||0)+1)+(k||7000),act:'',line,talk:true};log(`${p.name}「${line}」`)};
+// 記録（ハンドの記録）には 51_play6_fixes の #34 が卓に出た台詞を全部残すので、ここでは書かない（両方で書いて同じ行が 2 回並んでいた。2026-12-21）
+const talkSay=(p,line,k)=>{p.say={seq:(S.saySeq=(S.saySeq||0)+1)+(k||7000),act:'',line,talk:true}};
 const talkLater=(fn,ms)=>{const s0=S,h0=S.handNo;setTimeout(()=>{if(S===s0&&S.handNo===h0){fn();render()}},(reducedMotion()?0:ms)*SPEED())};
 // 案A：言葉そのものがテル。言い方の種類と、キャラごとの言葉のクセ表
 const SPEECH={"weak": {"call": ["まあ、たぶん負けてるけど……コール", "ついてないなあ、付き合うよ", "どうせ負けてるんだろうな……コール"], "raise": ["ついてないなあ……一応、上げとくよ", "たぶん負けてるけど、少しだけ上げる"], "allin": ["負けてるかもしれないけど……全部いく"]}, "explain": {"call": ["フラッシュ、来ちゃったかもなあ", "ペアくらいは、あるんだけどね"], "raise": ["フラッシュ、来ちゃったかもなあ。上げるよ", "ペアくらいは、あるんだけどね。上げとく", "ストレート、できてるかもよ？"], "allin": ["いい手なんだよ、本当に。全部いく"]}, "push": {"call": ["ほら、次で降りなよ", "勝負になると思う？"], "raise": ["ほら、早く降りなよ", "勝負になると思う？"], "allin": ["全部だ。早く降りなよ"]}, "unsure": {"call": ["うーん……じゃあ、コールで"], "bet": ["うーん……じゃあ、ベットで"], "raise": ["どうしようかな……上げとくか"], "allin": ["うーん……もう、全部いっちゃうか"]}, "polite": {"call": ["失礼、お付き合いします"], "raise": ["失礼、少し上げます"], "allin": ["失礼。すべて、いきます"]}};
@@ -7226,6 +7234,8 @@ function bSay(lines,ok,done){const s0=S,h0=S.handNo,gap=1500*SPEED();let k=0,tri
     if(i<0)return step();const p=S.players[i];p.say={seq:(S.saySeq=(S.saySeq||0)+1),line,talk:true,bt:true};render();setTimeout(step,gap)};
   step();return lines.length*gap}
 // ハンドの頭：案2（反応）→ 案3（物語）→ 案1（ふだん）
+// ハンドの頭の掛け合いの出やすさ（PC 版 banter.gd bmul と同じ）。10/26 録画 #40 で 0.5 に減らしたが、2026-11-23 satou「いろんなプレイヤーが結構喋るように」で 0.8 に
+const B_MUL=.8;
 function startBanter(){
   if(!S||!S.players)return 0;
   const rx=S.bReact;S.bReact=null;const sil=S.bSilent;S.bSilent=null;
@@ -7233,8 +7243,8 @@ function startBanter(){
   const B=bState(),talk=talkSet(),h0=S.handNo,ok=()=>!S.handOver||S.handNo===h0;
   if(sil&&sil.length){B.last=S.handNo;return bSay(sil,ok)}
   let pick=null;
-  if(rx&&talk!=='off'&&Math.random()<.7*.5)pick=bReactPick(rx);   // ハンドの頭の掛け合いは前の半分（PC 版 banter.gd bmul。10/26 録画 #40）
-  if(!pick&&B.rest!==S.handNo&&B.last!==S.handNo-1&&Math.random()<.35*.5){
+  if(rx&&talk!=='off'&&Math.random()<.7*B_MUL)pick=bReactPick(rx);
+  if(!pick&&B.rest!==S.handNo&&B.last!==S.handNo-1&&Math.random()<.35*B_MUL){
     // 案3：候補があれば 40% で優先。ただし、ふだんの組より何度も見ているときは譲る（同じ組がすぐ繰り返さないように）
     const A=bAny(),z=bLoad(),sn=b=>+z.seen[b.id]||0,am=A.length?Math.min(...A.map(sn)):1e9;
     if(talk!=='off'){const P=bProg().filter(b=>sn(b)<=am);if(P.length&&Math.random()<.4)pick=bLeast(P)}
@@ -9015,6 +9025,7 @@ function duelCh59(){if(typeof CFG==='undefined'||!CFG||!CFG.ch||CFG.ura||CFG.run
   const no=CFG.ch.no;if(no!==4&&no!==5||!S||!S.players)return 0;
   const b=S.players.find(p=>!p.human&&p.name===FINAL_DUEL59[no].boss);return b&&(b.chips>0||CFG.refill)?no:0}
 const duelBoss59=()=>{const no=duelCh59();return no?S.players.find(p=>!p.human&&p.name===FINAL_DUEL59[no].boss):null};
+// 記録（ハンドの記録）には 51_play6_fixes #34 が卓の台詞を全部書くので、呼ぶ側で log しない（2 回並んでいた。2026-12-21、qa fuzz が見る）
 function say59(p,line){if(p&&line)p.say={seq:(S.saySeq=(S.saySeq||0)+1)+9900,act:'',line,st:true}}
 // 勝利判定の手前（endHand）。第4章：一騎打ちで見抜いたときだけ。第5章：一騎打ちでハヤトのチップを取ったときだけ
 function duelGate59(){const no=duelCh59();if(!no||S.duelDone)return true;const me=S.players[0],g=CFG.goal;
@@ -9078,7 +9089,7 @@ $('review').addEventListener('click',e=>{const b=e.target.closest&&e.target.clos
   try{if(S&&S.players){const hd=$('log').querySelector('li.hd');if(hd&&!hd.dataset.h59)hd.dataset.h59=S.handNo;
     const m=S.mh59=S.mh59||{};m[S.handNo]=hand59(S.players[0].hand);delete m[S.handNo-5];
     if(S.duelHand){const no=duelCh59(),D=FINAL_DUEL59[no],b=duelBoss59();S.duelSaid={};
-      D.start.forEach(l=>{const q=S.players.find(p=>p.name===l.who);say59(q,l.ja);log(`${l.who}「${l.ja}」`)});
+      D.start.forEach(l=>{const q=S.players.find(p=>p.name===l.who);say59(q,l.ja)});
       const t=`${D.boss}との一騎打ち`;log(t);if(!S.msg)S.msg=t;render()}}}catch(e){}
   return r}}
 // ストリートごとの相手役の一言
@@ -9096,7 +9107,7 @@ $('review').addEventListener('click',e=>{const b=e.target.closest&&e.target.clos
   const r=o.apply(this,arguments);
   try{if(first&&S&&S.players){const me=S.players[0],no=duelCh59();
     if(S.duelHand&&S.result!=='win'){const lost=me.won-me.total<0;S.duelLost=lost;
-      if(lost){const b=duelBoss59(),D=FINAL_DUEL59[no||CFG.ch.no];if(b&&D){say59(b,D.lose.ja);log(`${b.name}「${D.lose.ja}」`)}}}
+      if(lost){const b=duelBoss59(),D=FINAL_DUEL59[no||CFG.ch.no];if(b&&D){say59(b,D.lose.ja)}}}
     if(S.result){S.finalDuel=false}
     else if(!no)S.finalDuel=false;
     else if(no===4)S.finalDuel=(S.reads||0)>=CFG.goal.n-1&&!(S.duelHand&&S.duelLost);
@@ -11283,7 +11294,7 @@ function awCall(i,type,toCall){
   else{// 名前を知らない相手は呼ばない（「赤い上着の方、レイズ」とは本物の卓では言わない。PC 版 2026-11-08 録画 #22）
     const w={fold:'フォールド',check:'チェック',call:'コール',allin:'オールイン',raise:(bet==='bet'?'ベット ':'レイズ ')+fmt(p.bet)}[kind];
     t=known?nm+'さん、'+w:w}
-  dealerSay(t);
+  if(!dealerSay(t))return;   // 決まり文句は出さない（21_dealer_fx の dealerMuted。2026-11-23 satou「ディーラーはほとんど喋らなくてよい」）
   // 席番号を小さく頭に（.llseats の番号と同じ）。英語で「Seat 3」と言うときは重なるので付けない
   try{const d=$('dcall');if(d&&!CFG.flashback&&!(en&&!known)){const sn=document.createElement('span');sn.className='sn';sn.textContent=String(i+1);d.prepend(sn);if(typeof dcallPlace==='function')dcallPlace()}}catch(e){}
 }
@@ -12522,7 +12533,7 @@ const WATCH_HEAD='【見るだけの1手】';
 function scarHabit(){
   const c=CFG.ch;if(!c||c.no!==7||c.p2||S.finalHand||S.scarSaid)return;
   for(const p of S.players)if(p.name==='ジン'&&p.show&&p.won>0&&S.board.length>=5&&p.hand&&p.hand.length&&bestN(p.hand.concat(S.board))[0]>=1){
-    S.scarSaid=true;say59(p,SCAR_HABIT);log(`ジン「${SCAR_HABIT}」`);return}
+    S.scarSaid=true;say59(p,SCAR_HABIT);return}
 }
 // 第7章のジン「堅実」：フロップから先に賭けられたら、役も引きも無い手はほとんど降りる（1割5分だけ付いてくる）。最後の1手（台本）は台本のまま
 // （11/12 録画 56:55「弱いはずなのに即コールしてくる」）
@@ -12795,6 +12806,100 @@ function titleWho(){try{const h=$('hero');if(!h)return;const who=TITLE_WHO[curPa
   const nm=who==='師匠'?(typeof mentorName==='function'?mentorName():'師匠'):who==='タロウ'?(typeof deshiName==='function'?deshiName():'タロウ'):'師匠ジン';
   tg.textContent=nm+' ★★★★★';h.dataset.who=who}catch(e){console.warn('title who',e)}}
 LT.on('show',id=>{if(id==='title')titleWho()});setTimeout(titleWho,0);   // 98b の deshiName が読み込まれてから
+
+// ===== 卓の客がよく喋る（PC 版 game/features/talk/table_chat.gd を移した。2026-12-21 satou「ブラウザ版も 3D 版も両方」） =====
+// 煽り：あなたが賭けた直後（まだ打つ番の客）・降りた直後（賭けた客）・賭けて見せ合いで負けた（勝った客）・大きく勝った（負けた客）・降り続け（ハンドの頭）
+//   → ときどき「言い返す／流す」を選べる（5 秒で消える。何もしなければ流す）
+// マナーの悪い客（NICE_SOUR.who）：煽りが2倍・あなたの番に「早くしろよ」→ ディーラーが短く注意
+// 日常会話：ハンドの頭、掛け合いが無いときに、1人が話を振り、別の1人が自分の口調で返す（掛け合いと同じ bSay で出す）
+// ディーラー：ときどき「BB、お願いします」。見れば分かる決まり文句は出さない（dealerSay の DEALER_MUTE）
+// 手の強さの手がかりにしない：出る・出ない・誰が・どの文かは、あなたの打ち方と乱数だけで決める（相手の札・強さは見ない）。
+// 回想・台本の手・最後の勝負・第1〜3章・第7章・第二部の終章では出さない。台詞の表は game/data/TABLE_CHAT.json（web/tools/sync.sh で写す。ここを手で直さない）
+const TABLE_CHAT={"_note":"卓の客の煽り・マナーの悪い客・日常会話・ディーラーの短い一言（features/talk/table_chat.gd）。お金の話はしない。「夜」を使わない。手の強さの手がかりにしない（出る・出ないは手と関係なく決める）","needle":{"ゲン":{"bet":["お、来たな！ 本当に持ってんのか？","その顔、ちょっと怪しいぞ"],"fold":["なんだ、もう降りるのか"],"caught":["がっはっは、見え見えだったぞ"],"won":["くーっ、やられた！ 次は取り返す"],"folds":["今日はずいぶん大人しいな"],"back":["言うねえ！ 気に入った"]},"ハル":{"bet":["えっ、そんなに……本当ですか？","ずるいなあ、その顔"],"fold":["あ、降りちゃうんですか"],"caught":["あ……何も無かったんですね"],"won":["うう、今のは悔しいです"],"folds":["ずっと降りてますね……大丈夫ですか？"],"back":["うっ、言い返されました"]},"ミナ":{"bet":["ふーん、本当に持ってるの？","今の、ちょっと速かったね"],"fold":["あれ、もう逃げちゃうの？"],"caught":["ほらね、そうだと思った"],"won":["ずるーい、次はわたしの番"],"folds":["今日はずっと我慢してるね"],"back":["ふふ、言うじゃない"]},"ケンジ":{"bet":["その額、本気か？"],"fold":["降りるの、早くないか"],"caught":["やっぱりな"],"won":["次こそ俺の番だからな"],"folds":["待ってるだけじゃ勝てないぞ"],"back":["……やるじゃないか"]},"ソウ":{"bet":["あ、あの……それ、本物ですか？"],"fold":["え、降りるんですか……"],"caught":["え、何も無かった……"],"won":["す、すごいです……"],"folds":["ず、ずっと慎重ですね"],"back":["す、すみません……"]},"ロク":{"bet":["……その額で、震えていないか","急いだな"],"fold":["……それでいい。今はな"],"caught":["顔に出ていた"],"won":["……覚えておこう"],"folds":["待つのと、逃げるのは違う"],"back":["……口は、達者だな"]},"セキ":{"bet":["おや、ずいぶん強気だね","その額、少し考えさせてもらおうか"],"fold":["賢明だね。たぶん"],"caught":["なるほど。次からは覚えておこう"],"won":["見事だ。今のは君の手だった"],"folds":["待つのも、たしなみだがね"],"back":["ははは、これは一本取られた"]},"レイカ":{"bet":["その額、ちょっと迷ったでしょ","あら、強がり？"],"fold":["賢い子ね。今回は"],"caught":["やっぱり。顔がかわいかったもの"],"won":["ふふ、やるわね"],"folds":["待つのが上手ね。それとも怖いの？"],"back":["あら、言うようになったわね"]},"ハヤト":{"bet":["ハッタリだろ、それ","持ってるなら、もっと賭けろよ"],"fold":["逃げ足だけは速いな"],"caught":["見え見えなんだよ"],"won":["……まぐれだ。次は無い"],"folds":["いつまで降りてんだよ"],"back":["口だけは一人前だな"],"hurry":["どうせ降りるんだろ、早くしろよ","まだかよ"]},"クロウ":{"bet":["……ずいぶん、急いで賭けましたね","拝見したいものです。その手"],"fold":["お賢い"],"caught":["ええ。読めていました"],"won":["……今のは、いい手でした"],"folds":["静かですね。何を待っているのです？"],"back":["……面白い方だ"]},"ゴウ":{"bet":["本当に持ってんのか？ 顔に書いてあるぜ","おいおい、震えてるぞ"],"fold":["ほら見ろ、やっぱり逃げた"],"caught":["ハッ、何もねえじゃねえか"],"won":["チッ……ついてるだけだろ"],"folds":["降りてばっかで、楽しいか？"],"back":["ああ？ 言うじゃねえか"],"hurry":["早くしろよ、日が暮れるぞ","考えたって同じだろ"]},"テツ":{"bet":["おっ、勝負か？ 受けて立つぜ","それ、本物だろうな"],"fold":["なんだよ、つまんねえな"],"caught":["やっぱりな！"],"won":["くっそー、今のは効いた"],"folds":["たまには勝負しようぜ"],"back":["おう、そう来なくちゃ"]},"カオル":{"bet":["あら、それで脅してるつもり？","かわいい額ね"],"fold":["ふふ、やっぱり"],"caught":["ほら、何も無い"],"won":["……今のは、たまたまよ"],"folds":["ずっと震えて待ってるのね"],"back":["生意気ね"],"hurry":["ねえ、まだ？ 待ちくたびれたわ","考えるふりはいいから"]},"マツ":{"bet":["……若いのは、元気だ"],"fold":["……降りか"],"caught":["……そういうこともある"],"won":["……いい手だ"],"folds":["……待つのは、悪くない"],"back":["……ほう"]},"ナギ":{"bet":["それ、見ていい？……いや、どうしよう"],"fold":["あ、降りるんだ"],"caught":["ほら、見てよかった"],"won":["うわ、見なきゃよかった"],"folds":["今日は見るの、やめたの？"],"back":["あはは、ごめん"]},"リン":{"bet":["えー、それ本当？"],"fold":["あ、降りちゃった"],"caught":["あ、何も無かったんだ"],"won":["負けちゃった"],"folds":["ずっと降りてるね"],"back":["ふふ、ごめんね"]},"ヨシオ":{"bet":["その額は、理屈に合わないね"],"fold":["理屈どおりだね"],"caught":["教科書どおりの読みだった"],"won":["理屈じゃなかったか"],"folds":["降りすぎも、教科書には無いよ"],"back":["一理あるね"]},"チヅル":{"bet":["顔に書いてあるよ。でも、何て書いてあるかな"],"fold":["通してあげたのに"],"caught":["顔に書いてあったよ"],"won":["今のは読めなかった"],"folds":["顔を見せないつもり？"],"back":["ふうん、そう"]},"フミ":{"bet":["その額、記録しておく"],"fold":["降り、と"],"caught":["メモどおり"],"won":["メモを書き直す"],"folds":["降りた数、数えてるよ"],"back":["それも書いておく"]},"コウタ":{"bet":["お、楽しくなってきた！"],"fold":["えー、もったいない"],"caught":["やった、見えた！"],"won":["負けた！ でも楽しい！"],"folds":["もっと遊ぼうよ"],"back":["いいね、そのノリ"]},"カズ":{"bet":["……あの時の俺も、そう賭けた"],"fold":["降りられるうちに降りるのは、いい"],"caught":["……分かるよ、その気持ち"],"won":["……いい勝ち方だ"],"folds":["慎重なのは、悪くない"],"back":["……そうだな"]},"サヤ":{"bet":["その額、計算に合わない"],"fold":["数字どおり"],"caught":["計算どおり"],"won":["計算外"],"folds":["降りる確率、高すぎ"],"back":["数字で言って"]},"ノボル":{"bet":["ほう、紳士的じゃない額だ"],"fold":["引き際も、たしなみだ"],"caught":["写真に撮っておきたかった"],"won":["参った。お見事"],"folds":["たしなみが過ぎるね"],"back":["これは失敬"]},"カナデ":{"bet":["その賭け方、テンポ早いね"],"fold":["あ、休符だ"],"caught":["音、外れてたよ"],"won":["いいサビだった"],"folds":["ずっと休符だね"],"back":["いい返し"]},"シオン":{"bet":["……本気？"],"fold":["……降りた"],"caught":["……見えちゃった"],"won":["……やられた"],"folds":["……ずっと静か"],"back":["……ふうん"]},"アキラ":{"bet":["お、それ写真映えする賭けだね"],"fold":["ここで降りるのが、うまいところ"],"caught":["撮っといた？ 今の"],"won":["今の、撮っといて"],"folds":["降りる写真ばっかりだ"],"back":["いいね、今の顔"]},"ワタル":{"bet":["大波だな。乗れるのか"],"fold":["引き潮か"],"caught":["波が見えてたよ"],"won":["いい潮だった"],"folds":["ずっと港にいるね"],"back":["はは、言うね"]},"トモエ":{"bet":["その潮、読めてるの？"],"fold":["引くのも、潮読み"],"caught":["読んだとおりの潮"],"won":["潮が変わったね"],"folds":["潮待ちが長いね"],"back":["ふふ、いいわ"]},"タクミ":{"bet":["……持ってるなら、見せてみろ"],"fold":["降りればいいんだよ、それで"],"caught":["降りればよかったのに"],"won":["……ちっ"],"folds":["降りるのは、得意なんだな"],"back":["……ふん"]},"イワオ":{"bet":["若いのは、勢いがいい"],"fold":["引くのも、勇気だ"],"caught":["小さく賭けて、大きく取る。覚えておきなさい"],"won":["いや、見事だ"],"folds":["待つのは、年寄りの役目だよ"],"back":["はっはっは"]},"ジュン":{"bet":["その額、熱いね"],"fold":["冷めた？"],"caught":["つながらなかったね"],"won":["……冷めた"],"folds":["ずっと冷めてるね"],"back":["お、熱い"]},"レン":{"bet":["うわ、本気だ！"],"fold":["えー、降りるの？"],"caught":["あ、ハッタリだった！"],"won":["出直す！"],"folds":["もっと本気出そうよ"],"back":["やるじゃん！"]},"イオリ":{"bet":["まだ早いと思うけど"],"fold":["残るのは、得意じゃないの？"],"caught":["やっぱり、早かった"],"won":["……残られた"],"folds":["待ち方が上手ね"],"back":["ふうん"]},"マドカ":{"bet":["どの港でも、その手は見たよ"],"fold":["また来るといい"],"caught":["どの港でも、同じ"],"won":["いい手だ"],"folds":["錨を下ろしたまま？"],"back":["ふふ、そう"]},"ミヤコ":{"bet":["その賭け、ほどけるよ"],"fold":["ほどいたね"],"caught":["結び目が甘かった"],"won":["固く結んだね"],"folds":["いつ結ぶの？"],"back":["あはは、言うね"]},"カイ":{"bet":["遅いんだよ、賭けるのが"],"fold":["待つからそうなる"],"caught":["見え見えだ"],"won":["……ちっ、次だ"],"folds":["待ってばっかだな"],"back":["言ってろ"]},"ゴロウ":{"bet":["おっ、勝負か！"],"fold":["ちぇっ、つまらん"],"caught":["がっはっは、見えたぞ"],"won":["やられた！"],"folds":["もっと来いよ"],"back":["いいねえ！"]},"ヨシキ":{"bet":["南の賭け方だな"],"fold":["北じゃ、そこは降りない"],"caught":["北の読みだ"],"won":["……ちっ"],"folds":["北なら笑われるぞ"],"back":["ほう"]},"キリ":{"bet":["遅い"],"fold":["……置いとくの？"],"caught":["速いでしょ、読み"],"won":["……遅れた"],"folds":["ずっと置いとくね"],"back":["……ふうん"]}},"reply":["さあ、どうでしょう","見てのお楽しみです","コールすれば分かりますよ"],"warn":["お客様、順番をお待ちください","アクションは順番にお願いします"],"warnTaunt":["お客様、お言葉にご注意ください"],"dealerShort":["BB、お願いします","ブラインド、お願いします"],"topics":["天気","食べ物","仕事","趣味","電車","近況"],"daily":{"ゲン":{"open":[["天気","この前の雨、すごかったな"],["食べ物","ここの唐揚げ、また味が変わったか？"]],"re":{"天気":"おう、屋根が飛ぶかと思ったぜ","食べ物":"腹減ったなあ、あとで何か頼むか","_":"へえ、そうかい"}},"ハル":{"open":[["趣味","最近、パン作りを始めたんです"],["天気","明日、晴れるといいですね"]],"re":{"天気":"傘、壊れちゃいました","食べ物":"あ、それ食べてみたいです","_":"へえ、そうなんですね"}},"ミナ":{"open":[["近況","ねえ、髪切ったの気づいた？"],["食べ物","駅前に新しいケーキ屋さんできたよ"]],"re":{"食べ物":"今度、一緒に行こうよ","趣味":"え、意外！","_":"ふーん、そうなんだ"}},"ケンジ":{"open":[["仕事","明日も早いんだよな"],["電車","帰りの電車、混んでないといいけど"]],"re":{"仕事":"どこも忙しいよな","電車":"座れたら勝ちだよな","_":"そうなのか"}},"ソウ":{"open":[["仕事","あの、明日の会議の資料、まだで……"],["趣味","最近、将棋を少し……"]],"re":{"仕事":"わ、分かります……","趣味":"す、すごいですね","_":"そ、そうなんですね"}},"セキ":{"open":[["趣味","先日、古い時計を一つ手に入れてね"],["天気","今日は風が気持ちいいね"]],"re":{"趣味":"ほう、それは良い趣味だ","天気":"季節の変わり目だね","_":"なるほど、それは興味深い"}},"レイカ":{"open":[["食べ物","ここのコーヒー、豆を変えたみたい"],["近況","最近、よく眠れないのよ"]],"re":{"食べ物":"あら、いいわね","近況":"無理しないことね","_":"ふうん、そう"}},"ハヤト":{"open":[["趣味","昨日、バイクで海まで走ってきた"]],"re":{"趣味":"……悪くないな","_":"……ふうん"}},"クロウ":{"open":[["天気","……雨の匂いがしますね"]],"re":{"天気":"ええ、降りそうです","_":"……そうですか"}},"ゴウ":{"open":[["食べ物","腹減った。誰か何か頼めよ"]],"re":{"食べ物":"俺の分も頼んどけ","_":"知るかよ"}},"テツ":{"open":[["仕事","今日、現場で足場が崩れかけてさ"],["食べ物","仕事のあとの一杯がうまいんだよな"]],"re":{"仕事":"お互い、体が資本だな","食べ物":"分かる、分かるぜ","_":"へえ、そりゃいいや"}},"カオル":{"open":[["近況","この前、着物を仕立てたのよ"]],"re":{"近況":"あら、素敵じゃない","_":"そう。それで？"}},"マツ":{"open":[["天気","……膝が痛む。明日は雨だ"]],"re":{"天気":"……そうか","_":"……ほう"}},"ナギ":{"open":[["趣味","最近、朝焼けの写真を撮りに行ってて"]],"re":{"趣味":"いいなあ、見せてよ","_":"へえ、そうなんだ"}},"リン":{"open":[["食べ物","このあと、ラーメン食べに行かない？"]],"re":{"食べ物":"行く行く！","_":"そっかあ"}},"ヨシオ":{"open":[["仕事","来週、試験の採点が山ほどあってね"]],"re":{"仕事":"段取りが大事だね","_":"理屈は分かるよ"}},"チヅル":{"open":[["近況","最近、孫が字を書けるようになってね"]],"re":{"近況":"顔に出てるよ、うれしいって","_":"ふうん、そう"}},"フミ":{"open":[["趣味","今月、本を十冊読んだ"]],"re":{"趣味":"その話、記録しておく","_":"なるほど"}},"コウタ":{"open":[["趣味","週末、キャンプ行くんだ！"]],"re":{"趣味":"楽しそう！ 俺も行きたい","天気":"晴れたら最高だね","_":"いいねいいね"}},"カズ":{"open":[["近況","……昔の友達から、手紙が来た"]],"re":{"近況":"……いい知らせだと、いいな","_":"……そうか"}},"サヤ":{"open":[["電車","終電の時刻、もう一度確かめないと"]],"re":{"電車":"乗り換え、三分でいける","_":"それ、数字で言うと？"}},"ノボル":{"open":[["趣味","盆栽の枝を、少し整えてね"]],"re":{"趣味":"それは良いたしなみだ","_":"ほう、なるほど"}},"カナデ":{"open":[["趣味","今度、ライブハウスで弾くんだ"]],"re":{"趣味":"聴きに行きたい！","_":"へえ、いい響き"}},"シオン":{"open":[["近況","……猫、拾った"]],"re":{"近況":"……いいね","_":"……ふうん"}},"アキラ":{"open":[["趣味","昨日、夕焼けがきれいでさ。撮ったよ"]],"re":{"趣味":"今度、撮らせてよ","天気":"空、きれいだったよね","_":"いいね、それ"}},"ワタル":{"open":[["天気","明日は風が強いぞ。船が揺れる"]],"re":{"天気":"海の上じゃ、それが全部だ","_":"そうかい"}},"トモエ":{"open":[["食べ物","今朝の魚、いいのが揚がったよ"]],"re":{"食べ物":"今度、分けておくれ","_":"へえ、そう"}},"タクミ":{"open":[["仕事","……新しい工具、手に入れた"]],"re":{"仕事":"……道具は、大事だ","_":"……ふん"}},"イワオ":{"open":[["近況","最近、朝の散歩を始めてね"]],"re":{"近況":"体が一番だよ","天気":"年寄りには、こたえる天気だ","_":"ほう、それは良い"}},"ジュン":{"open":[["趣味","新しいスニーカー、熱いでしょ"]],"re":{"趣味":"お、熱いね","_":"ふーん、冷めてる"}},"レン":{"open":[["近況","昨日、ジムで新記録出した！"]],"re":{"近況":"すごいじゃん！","_":"へえ、そうなんだ！"}},"イオリ":{"open":[["天気","このまま、少し寒くなりそう"]],"re":{"天気":"上着、持ってきてよかった","_":"そう"}},"マドカ":{"open":[["近況","来月、また別の港に行くんだ"]],"re":{"近況":"どこの港も、同じだよ","_":"ふふ、そう"}},"ミヤコ":{"open":[["食べ物","昨日の煮物、味がしみてたよ"]],"re":{"食べ物":"お腹、すいてきた","_":"あはは、そうなんだ"}},"カイ":{"open":[["電車","電車、また遅れてやがった"]],"re":{"電車":"待つのは、嫌いだ","_":"……ふうん"}},"ゴロウ":{"open":[["食べ物","腹が減っては勝負にならん！"]],"re":{"食べ物":"がっはっは、違いない","_":"そうかそうか"}},"ヨシキ":{"open":[["天気","北は、もう雪だってよ"]],"re":{"天気":"こっちは、まだぬるいな","_":"ほう"}},"キリ":{"open":[["趣味","……昨日、自転車で山を越えた"]],"re":{"趣味":"速いでしょ","_":"……ふうん"}}}};
+const TC={NEEDLE_P:{bet:.3,fold:.3,caught:.55,won:.5,folds:1},SOUR_MUL:2,FOLDS_N:6,FOLDS_GAP:10,REPLY_MAX:3,REPLY_MS:5000,
+  HURRY_P:.15,HURRY_GAP:6,HURRY_WAIT_MS:2500,DAILY_P:.4,DAILY_GAP:2,DEALER_SHORT_P:.15,DEALER_SHORT_GAP:6,RECENT_MAX:12,recent:[]};
+const tcPick=a=>a[Math.floor(Math.random()*a.length)];
+const tcSour=n=>typeof NICE_SOUR!=='undefined'&&NICE_SOUR.who.includes(n);
+const tcLess=()=>talkSet()==='less'?.5:1;
+// この卓の記録（S が変わったら作り直す）
+function tcSt(){if(!S.tc)S.tc={reply:0,folds:0,foldsAt:-99,hurryAt:-99,dailyAt:-99,dealerAt:-99,needleHand:-1,foldedPre:false};return S.tc}
+// 出してよい卓か
+function tcOk(){if(!S||!S.players||typeof CFG==='undefined'||!CFG||CFG.flashback||S.scriptAI||talkSet()==='off')return false;
+  if(S.storyHand||S.finalHand||S.autoMe||tourI>=0)return false;
+  const c=CFG.ch;if(!c)return true;if(c.p2)return c.p2!==5;return c.no>=4&&c.no!==7}
+// 煽る人と文を選ぶ（相手の札・強さは受け取らない＝手がかりにならない）。返り値 [席, 文]（言わないときは null）
+function tcNeedle(kind,cand,mul){const N=TABLE_CHAT.needle||{};
+  const who=cand.filter(i=>((N[S.players[i].name]||{})[kind]||[]).length);if(!who.length)return null;
+  const i=tcPick(who),p=(TC.NEEDLE_P[kind]||.3)*(mul||1)*(tcSour(S.players[i].name)?TC.SOUR_MUL:1);
+  if(Math.random()>=p)return null;return [i,tcPick(N[S.players[i].name][kind])]}
+const tcOpps=f=>S.players.map((p,i)=>i).filter(i=>{const p=S.players[i];return !p.human&&!p.out&&!p.sitOut&&f(p)});
+// ms 後に、同じハンドのままなら i の席で言う
+function tcLater(ms,fn){const s0=S,h=S.handNo;setTimeout(()=>{try{if(S===s0&&S.handNo===h)fn()}catch(e){console.error('[tc]',e)}},ms*SPEED())}
+function tcSay(ms,i,line){tcLater(ms,()=>{const p=S.players[i];if(p&&!p.out){talkSay(p,line,7000);render()}})}
+// マナーの悪い客の煽りには、ときどきディーラーが注意する
+function tcWarnMaybe(i,ms){if(!tcSour(S.players[i].name)||Math.random()>=.35)return;const w=TABLE_CHAT.warnTaunt||[];if(!w.length)return;const l=tcPick(w);tcLater(ms,()=>dealerSay(l))}
+// ---------- あなたが打った直後 ----------
+function tcAfterAct(i,type,toCall){const p=S.players[i];if(!p||!p.human||!tcOk())return;
+  const kind=p.actKind,st=tcSt();if(kind==='fold'&&toCall<=0)return;
+  if(kind==='fold')st.foldedPre=S.street==='preflop';
+  if(st.needleHand===S.handNo)return;   // 1 ハンドに 1 回まで
+  let pk=null;
+  if(kind==='raise'||kind==='allin')pk=tcNeedle('bet',tcOpps(q=>!q.folded&&!q.allIn),tcLess());
+  else if(kind==='fold'){const a=S.aggr;if(a>0&&a<S.players.length&&!S.players[a].human)pk=tcNeedle('fold',[a],tcLess())}
+  if(!pk)return;st.needleHand=S.handNo;tcSay(650,pk[0],pk[1]);if(kind!=='fold')tcOffer(pk[0]);tcWarnMaybe(pk[0],1900)}
+// ---------- 言い返す／流す（答え方の列 #askRow に出す） ----------
+function tcOffer(i){const st=tcSt();if(st.reply>=TC.REPLY_MAX||Math.random()>=.5||askLive())return;st.reply++;
+  tcLater(700,()=>{if(askLive()||S.handOver)return;const c=S.tcAsk={i,hand:S.handNo,at:Date.now()};render();
+    tcLater(TC.REPLY_MS,()=>{if(S.tcAsk===c){S.tcAsk=null;render()}})})}
+function tcAnswer(k){const c=S.tcAsk;if(!c||c.hand!==S.handNo)return;S.tcAsk=null;
+  if(k===1){log('あなた：（笑って流した）');render();return}
+  const R=TABLE_CHAT.reply||[];if(!R.length){render();return}const line=tcPick(R);
+  S.players[0].say={seq:(S.saySeq=(S.saySeq||0)+1)+7000,act:'',line,talk:true};log(`あなた：「${line}」`);render();
+  const B=((TABLE_CHAT.needle||{})[S.players[c.i].name]||{}).back||[];if(B.length)tcSay(1500,c.i,tcPick(B))}
+{const _rt=renderTalk;renderTalk=function(){const r=_rt.apply(this,arguments);try{
+  const row=$('askRow'),c=S&&S.tcAsk;if(!row)return r;
+  if(c&&c.hand===S.handNo&&!S.handOver&&!askLive()&&S.toAct!==0){const key='c'+c.hand+':'+c.at;
+    if(row.dataset.k!==key){row.dataset.k=key;row.innerHTML=['言い返す','流す'].map((o,k)=>`<button class="needle ask${k===1?' quiet':''}" data-ck="${k}">${esc(o)}</button>`).join('')}
+    row.hidden=false;row._bp=1;layoutSoon()}
+  else if(row.dataset.k&&row.dataset.k[0]==='c'){if(c&&(c.hand!==S.handNo||S.handOver||S.toAct===0))S.tcAsk=null;if(!askLive())row.hidden=true;row.dataset.k='';row.innerHTML=''}}catch(e){}return r}}
+$('askRow').addEventListener('click',e=>{const x=e.target.closest('[data-ck]');if(x){e.stopPropagation();tcAnswer(+x.dataset.ck)}});
+// ---------- マナーの悪い客：あなたの番に「早くしろよ」 ----------
+askMaybe=LT.wrap('askMaybe',askMaybe);   // askMaybe はあなたの番が来た最初の 1 回だけ呼ばれる（24_dokidoki_camera の proceed）
+LT.on('askMaybe',()=>{if(!S||!S.players)return;if(S.tcAsk){S.tcAsk=null;render()}
+  const me=S.players[0];if(!me||!me.human||S.toAct!==0||!tcOk())return;const st=tcSt();if(S.handNo-st.hurryAt<TC.HURRY_GAP)return;
+  const N=TABLE_CHAT.needle||{},who=tcOpps(q=>!q.folded&&tcSour(q.name)&&((N[q.name]||{}).hurry||[]).length);
+  if(!who.length||Math.random()>=TC.HURRY_P*tcLess())return;
+  const j=tcPick(who),line=tcPick(N[S.players[j].name].hurry),key=S.myTurnKey;
+  tcLater(TC.HURRY_WAIT_MS,()=>{if(S.myTurnKey!==key||S.toAct!==0||S.handOver)return;st.hurryAt=S.handNo;talkSay(S.players[j],line,7000);render();
+    const W=TABLE_CHAT.warn||[];if(W.length){const wl=tcPick(W);tcLater(1300,()=>dealerSay(wl))}})});
+// ---------- ハンドの頭：降り続け・日常会話（掛け合いが無いとき）・ディーラーの短い一言 ----------
+// 日常会話の 2 行 [[話す人, 文], [返す人, 文]]。話を振る文は、最近出していないものから選ぶ（全部最近なら、一番前に出したもの）
+function tcDailyPick(cand){const Dd=TABLE_CHAT.daily||{},nm=i=>S.players[i].name,who=cand.filter(i=>Dd[nm(i)]);if(who.length<2)return null;
+  const opens=[];who.forEach(i=>(Dd[nm(i)].open||[]).forEach(o=>opens.push([i,o])));if(!opens.length)return null;
+  const key=x=>nm(x[0])+'|'+x[1][1],R=TC.recent,fresh=opens.filter(x=>!R.includes(key(x)));
+  const pk=fresh.length?tcPick(fresh):opens.sort((x,y)=>R.indexOf(key(x))-R.indexOf(key(y)))[0];
+  const a=pk[0],o=pk[1],others=who.filter(j=>j!==a),top=others.filter(j=>(Dd[nm(j)].re||{})[o[0]]!=null);
+  const b=tcPick(top.length&&Math.random()<.8?top:others),re=Dd[nm(b)].re||{},ans=re[o[0]]!=null?re[o[0]]:(re._||'');if(!ans)return null;
+  const k=key(pk),x=R.indexOf(k);if(x>=0)R.splice(x,1);R.push(k);if(R.length>TC.RECENT_MAX)R.shift();
+  return [[nm(a),o[1]],[nm(b),ans]]}
+// 掛け合い（startBanter）が何も出さなかったハンドの頭に、降り続けの一言か日常会話。返すのは待つ時間（S.hold）
+{const _sb=startBanter;startBanter=function(){const r=_sb.apply(this,arguments);try{if(r||!tcOk())return r;const st=tcSt(),h=S.handNo;
+  if(st.folds>=TC.FOLDS_N&&h-st.foldsAt>=TC.FOLDS_GAP){const pk=tcNeedle('folds',tcOpps(()=>true),1);if(pk){st.foldsAt=h;st.folds=0;tcSay(500,pk[0],pk[1]);return 2400*SPEED()}}
+  if(h-st.dailyAt>=TC.DAILY_GAP&&Math.random()<TC.DAILY_P*tcLess()&&bOn()){const ls=tcDailyPick(tcOpps(()=>true));
+    if(ls){st.dailyAt=h;return bSay(ls,()=>S.handNo===h)}}}catch(e){console.error('[tc]',e)}return r}}
+LT.on('startHand',()=>{if(!S||!S.players||!tcOk())return;const st=tcSt(),h=S.handNo;S.tcAsk=null;
+  if(h-st.dealerAt>=TC.DEALER_SHORT_GAP&&Math.random()<TC.DEALER_SHORT_P){const D=TABLE_CHAT.dealerShort||[];if(D.length){st.dealerAt=h;const l=tcPick(D);tcLater(300,()=>dealerSay(l))}}});
+// ---------- ハンドの終わり：負けた見せ合い・大きな勝ち・降りた数 ----------
+LT.on('endHand',()=>{if(!S||!S.players||!S.players.length)return;const me=S.players[0];if(!me.human)return;const st=tcSt();
+  st.folds=me.folded&&st.foldedPre?st.folds+1:0;st.foldedPre=false;S.tcAsk=null;
+  if(!tcOk()||S.result||S.street!=='showdown'||me.folded)return;
+  if(S.taunt>0)return;   // 勝った客がもう一言いった（08_titles_manners の gloat）
+  const won=S.players.reduce((a,p)=>a+(p.won||0),0);let pk=null;
+  if(!(me.won>0)&&S.riverAggr===0)pk=tcNeedle('caught',tcOpps(p=>p.won>0),tcLess());
+  else if(me.won>0&&won>=20*BB())pk=tcNeedle('won',tcOpps(p=>!p.folded&&!(p.won>0)),tcLess());
+  if(!pk)return;tcSay(1500,pk[0],pk[1]);tcWarnMaybe(pk[0],2700)});
+afterAct=LT.wrap('afterAct',afterAct);
+LT.on('afterAct',(i,type,toCall)=>tcAfterAct(i,type,toCall));
 
 // 自動で作るファイル（web/tools/sync_godot.js --late）。手で直さない。
 // PC 版（Godot）の game/data を元に、後のファイルが足す表をその場で置き換える（Web だけの関数は残す）。

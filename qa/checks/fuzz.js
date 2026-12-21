@@ -75,7 +75,9 @@ async function runOne(browser, file, mode, hands, limit) {
     const b = await H.botState(page);
     // 止まったときは、ページのタイマーが動いているかも測る（3秒待って来なければ -1）
     let timerMs = null; if (st === 'stalled') try { timerMs = await page.evaluate(() => new Promise(r => { const t = Date.now(); setTimeout(() => r(Date.now() - t), 50); setTimeout(() => r(-1), 3000) })) } catch (e) {}
-    return { mode: mode.id, status: st, ...b, timerMs, starved, extra, pageErrors: page.__errs || [], jp: [...jp] };
+    // 同じ台詞が「ハンドの記録」に続けて 2 回並んでいないか（2026-12-21：talkSay と 51_play6_fixes #34 の両方が書いていた）
+    const dupLog = await page.evaluate(() => { const L = [...document.querySelectorAll('#log > li')].map(e => e.textContent), d = []; for (let i = 1; i < L.length; i++) if (L[i] === L[i - 1] && /「.+」$/.test(L[i])) d.push(L[i]); return d.slice(0, 3) }).catch(() => []);
+    return { mode: mode.id, status: st, ...b, timerMs, starved, extra, dupLog, pageErrors: page.__errs || [], jp: [...jp] };
   } catch (e) {
     return { mode: mode.id, status: 'crash', errors: [String(e.message)], chipErr: [], negErr: [], jp: [...jp] };
   } finally { await ctx.close() }
@@ -112,6 +114,7 @@ async function run({ browser, file, quick, baseline, parallel = 4, part = null }
     if (r.chipErr.length) bad.push(`チップの合計が合わない ${r.chipErr.length}回（例: ハンド${r.chipErr[0].hand} 差 ${r.chipErr[0].diff}）`);
     if (r.negErr.length) bad.push(`チップがマイナス・小数 ${r.negErr.length}回`);
     if (r.hands < 3 && r.status === 'done' && r.result === 'limit') bad.push('ハンドがほとんど進まない');
+    if ((r.dupLog || []).length) bad.push('同じ台詞が記録に続けて 2 回: ' + r.dupLog.join(' / '));
     items.push({ id: 'fuzz:' + r.mode, title: `自動対戦 ${r.mode}`, status: bad.length ? 'fail' : 'ok',
       detail: bad.length ? bad.join('。') : `${r.games}回、計${r.hands}ハンド` + (r.extra ? `（実行機が遅く、進んでいたので ${r.extra / 1000}秒足した）` : '') + (r.status === 'timeout' ? `（${((r.limit || limit) + (r.extra || 0)) / 1000}秒で打ち切り。止まってはいない）` : ''), raw: bad.length ? r : undefined });
     (r.jp || []).forEach(t => { if (!known.has(t)) newJp.add(t) });
