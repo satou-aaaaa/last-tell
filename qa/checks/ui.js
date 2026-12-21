@@ -48,10 +48,14 @@ const SCENES = [
     after: `(CROWD.afterMs=1e7,(()=>{const c=document.querySelector('#table .ltcrowd');if(c)clearTimeout(c._t)})(),crowdSay(CROWD.lines[2]),setTimeout(()=>{const d=document.querySelector('#table > .vfres');if(d&&d._place)d._place()},50))`, measure: 'inner', sel: '#crowdSay' },
   { key: 'フリー6人_人だかり', prep: `($('freeSize').value='6',startFree())`, myTurn: true, street: 'flop', settle: 1400,
     after: `(S.runout=true,render(),S.runout=false,crowdSay(CROWD.lines[1]))`, measure: 'inner', sel: '#crowdSay' },
-  // アクションのわかりやすさ 案2：ディーラーの声に呼び名と席番号（.sn）。声がほかの部品に重ならないか（v91.2 レビュー）
+  // ディーラーの声がほかの部品に重ならないか（v91.2 レビュー）。2026-12-21 から、呼び名つきの決まり文句（「ゲンさん、コール」）は出さない
+  // （PC 版と同じ。satou 2026-11-23「ディーラーはほとんど喋らなくてよい」）。呼んでも出ないことを callCheck で見て、重なりは注意の一言（TABLE_CHAT.warn）で測る
   // clearTimeout(dcallT)：速く回すと声が 65ms で消えて元の場所に戻り、見えない #dcall を測っていた（v93 レビューの「#say5 89×3px」）
   { key: 'フリー6人_ディーラーの呼び名', prep: `($('freeSize').value='6',startFree())`, myTurn: true, street: 'flop', settle: 600,
-    after: `(()=>{const i=S.players.findIndex((p,j)=>j&&!p.out&&!p.folded);awCall(i,'call',Math.max(1,S.currentBet));$('dcall').style.animationDuration='600s';clearTimeout(dcallT)})()`, measure: 'inner', sel: '#dcall', callCheck: true },
+    after: `(()=>{const i=S.players.findIndex((p,j)=>j&&!p.out&&!p.folded),d=$('dcall');d.classList.remove('go');d.textContent='';awCall(i,'call',Math.max(1,S.currentBet));window.__qaAw={go:d.classList.contains('go'),text:(d.textContent||'').trim().slice(0,40)};dealerSay(TABLE_CHAT.warn[0]);d.style.animationDuration='600s';clearTimeout(dcallT)})()`, measure: 'inner', sel: '#dcall', callCheck: true },
+  // 卓の客の煽りに「言い返す／流す」（2026-12-21、PC 版 table_chat.gd を移した）。相手の番に出るので、番を相手に移して止め、ボタンがほかの部品に重ならないかを見る
+  { key: 'フリー6人_言い返す', prep: `($('freeSize').value='6',startFree())`, myTurn: true, oppTurn: true, street: 'flop', settle: 600,
+    after: `(()=>{const i=S.players.findIndex((p,j)=>j&&!p.out&&!p.folded);Clock.stop();S.toAct=i;S.tcAsk={i,hand:S.handNo,at:Date.now()};render();layoutSoon()})()` },
   { key: 'はじめての箱', prep: `$('btnStory').click()`, fresh: true, waitFor: `!!$('novDlg')&&!$('novDlg').hidden` },
   { key: '回想の判断', prep: `startFlashback(()=>{},'seki')`, settle: 2500,
     waitFor: `(()=>{if(!$('vs').hidden){$('vsGo').click();return false}return !!(S&&S.fbAsk&&S.toAct===0&&!S.handOver&&!$('controls').hidden)})()` },
@@ -364,9 +368,8 @@ async function shoot(browser, file, scene, vp, dir) {
       await page.evaluate(d => { S.dealer = d; render(); try { layoutSoon() } catch (e) {} }, d0); await page.waitForTimeout(400) }
     if (scene.measure === 'talkFace') face = await page.evaluate(() => { const f = document.querySelector('#stage .portrait svg'), b = $('box'); if (!f || !b) return null;
       const r = f.getBoundingClientRect(), q = b.getBoundingClientRect(); if (!r.height) return null; return Math.round(Math.max(0, Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top)) / r.height * 100) });
-    // ディーラーの呼び名：#dcall に席番号（.sn）と「〜さん」が入っているか。名前を知らない客は呼ばない（PC 版と同じ、2026-11-26）ので、そのときは席番号だけでよい
-    const call = scene.callCheck ? await page.evaluate(() => { const d = $('dcall'); if (!d) return null; const sn = d.querySelector('.sn');
-      return { go: d.classList.contains('go'), sn: sn ? sn.textContent : '', text: (d.textContent || '').trim().slice(0, 40), name: /(さん|の方)、/.test(d.textContent || ''), known: (() => { try { const p = S.players[Number(sn && sn.textContent) - 1]; return !p || typeof knownName !== 'function' || knownName(p.name) } catch (e) { return true } })() } }) : null;
+    // ディーラーの呼び名：見れば分かる決まり文句（「ゲンさん、コール」）は出さない（2026-12-21 から。PC 版と同じ）
+    const call = scene.callCheck ? await page.evaluate(() => window.__qaAw || null) : null;
     // クセの読める範囲：印（.rsOnly）が出ていて 12px 以上、画面の外へ出ず、クセの札が顔・札・吹き出し・名札に重ならないか。師匠のひとことが1回出て、セーブに残るか
     // 改善提案 第11回 0-2：師匠のひとことは、はじめての人の案内（tipK）や帯の待ち（#sensei.mwait）の間は出ずに待つ（ゲームの仕様）。
     // 1回だけ測ると案内が出ている回だけ落ちるので、印の台詞が S.jinNote に入ってセーブに残るまで最大4秒待つ（100ms ごと）
@@ -388,7 +391,7 @@ async function shoot(browser, file, scene, vp, dir) {
       if (my && !S.result && !(S.toAct === 0 && !S.handOver)) r.push('自分の番でない');   // 60秒で待つのをめた・別の画面（CodeRabbit PR #126）
       // showStrict：決めた席が札を見せた回でなければ「ずれた」にして、配りを変えて撮り直す（CodeRabbit PR #138：45秒で別のハンドを撮って ✅ になっていた）
       if (sb && !(S.players[sb] && S.players[sb].show && !S.players[sb].folded)) r.push(`席${sb}が札を見せていない`);
-      return r.join('・') } catch (e) { return '' } }, [!!scene.myTurn, scene.showStrict ? scene.showBy : 0]).catch(() => '') : '';
+      return r.join('・') } catch (e) { return '' } }, [!!scene.myTurn && !scene.oppTurn, scene.showStrict ? scene.showBy : 0]).catch(() => '') : '';   // oppTurn：自分の番で止めてから、番を相手に移して撮る場面（after で移す）
     // 場面の中身（同じ種なら同じ場面かを比べる。改善提案 2026-10-22 §0-1）：座る人・チップ・何ハンド目か・場札・見せた札
     const fp = await page.evaluate(() => { try { const c = x => x ? x.r + x.s : '?'; return JSON.stringify({ h: S.handNo, p: S.players.map(p => p.name + ':' + p.chips + (p.folded ? 'f' : '') + (p.show && p.hand ? '[' + p.hand.map(c).join(' ') + ']' : '')), b: (S.board || []).map(c).join(' ') }) } catch (e) { return 'err:' + String(e.message || e).slice(0, 60) } }).catch(() => '');
     step = '場所を測る・撮る'; const rects = await page.evaluate(RECTS);
@@ -600,8 +603,8 @@ async function run({ browser, file, outDir, baseline, parallel = 3 }) {
   // 見せた相手の札が見える（不透明度 0.9 以上・幅 8px 以上・動きが終わっている。高さは卓の奥行きで 22px ほどになる札もあるので見ない）（v0.97.3 レビュー：WebKit 6人卓の縦で、勝った相手の見せた札が透明・横向きのまま。状態で見るので WebKit でも ❌）
   for (const r of res) if (r.hs && !r.hs.err) { const x = r.hs; const bad = x.shownBad || [];
     items.push({ id: `ui:shown:${r.scene}:${r.vp}`, title: `見せた相手の札が見える（${r.scene}・${r.vp}）`, status: bad.length ? 'fail' : 'ok', detail: bad.length ? '見えない札：' + bad.slice(0, 4).join('、') + '（撮って1秒あと）' : '' }) }
-  for (const r of res) if (r.call !== undefined && SCENES.find(s => s.key === r.scene).callCheck) items.push({ id: `ui:dcall:${r.vp}`, title: `ディーラーが席番号と呼び名（知っている客だけ）で言う（${r.vp}）`,
-    status: r.call && r.call.sn && (r.call.name || !r.call.known) ? 'ok' : 'fail', detail: !r.call ? '#dcall が無い' : `「${r.call.text}」` + (r.call.sn ? '' : '・席番号なし') + (r.call.name ? '' : r.call.known ? '・呼び名なし' : '（名前を知らない客なので呼ばない）') });
+  for (const r of res) if (r.call !== undefined && SCENES.find(s => s.key === r.scene).callCheck) items.push({ id: `ui:dcall:${r.vp}`, title: `ディーラーは見れば分かる決まり文句（呼び名つきのコールなど）を出さない（${r.vp}）`,
+    status: r.call && !r.call.go && !r.call.text ? 'ok' : 'fail', detail: !r.call ? '呼んだ結果が取れなかった' : r.call.go || r.call.text ? `「${r.call.text}」が出た` : '出なかった' });
   for (const r of res) if (r.face != null && SCENES.find(s => s.key === r.scene).measure === 'talkFace') items.push({ id: `ui:talkFace:${r.scene}:${r.vp}`, title: `会話の話し手が箱に隠れない（${r.scene}・${r.vp}）`, status: r.face > 25 ? 'warn' : 'ok',
     detail: `話し手の絵の ${r.face}% が会話の箱に隠れている（目安 25%まで）` });
   // ライブポーカーらしい見た目（2026-10-15）の「できた」の条件。Chromium と WebKit の両方で回るように、ここから呼ぶ
