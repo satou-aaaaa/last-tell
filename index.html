@@ -701,12 +701,12 @@ button.act:disabled{opacity:.3}
 .rcard{background:var(--panel);padding:10px 12px}
 .rcard .hr{margin:0 0 4px;font-size:.82rem;color:var(--muted)}
 .rcard details p{margin:4px 0 0;line-height:1.7}
-.relmap{width:100%;max-width:520px;justify-self:center;background:var(--panel)}
-.relmap line{stroke:var(--gold);stroke-width:.5}.relmap line.off{stroke:#ffffff22;stroke-dasharray:1.5 1.5}
-.relmap .enum{fill:var(--gold)}.rellist{margin:0;padding-left:1.6em;font-size:.85rem;line-height:1.7;background:var(--panel);padding:8px 12px 8px 2.2em}
-.relmap .el{font-size:3.2px;font-weight:800;fill:#111;stroke:none;fill:#f6ead0;text-anchor:middle;paint-order:stroke;stroke:#0d0e12;stroke-width:.8px}
-.relmap .nd circle{fill:#1b1d27;stroke:var(--gold);stroke-width:.6}.relmap .nd text{font-size:3.4px;fill:#fff;text-anchor:middle;font-weight:800}
-.relmap .nd.off circle{stroke:#ffffff33}.relmap .nd.off text{fill:#ffffff55}
+.relmap{width:100%;max-width:880px;justify-self:center;background:var(--panel)}
+.relmap line{stroke:#a9884a;stroke-width:2}.relmap line.off{stroke:#ffffff24;stroke-width:1.5;stroke-dasharray:6 6}
+.relmap .rl rect{fill:#0f0f14;stroke:#a9884a;stroke-width:1}.relmap .rl text{font-size:14px;font-weight:800;fill:var(--gold);text-anchor:middle}
+.relmap .rn rect{fill:#1c1e28;stroke:#2c2f3d;stroke-width:1}.relmap .rn text{font-size:15px;font-weight:800;fill:#f1ede4;text-anchor:middle}
+.relmap .nd circle{fill:#1c1e28;stroke:none}.relmap .nd .ring{fill:none;stroke:var(--gold);stroke-width:3}
+.relmap .nd.off circle{fill:#00000080;stroke:#2c2f3d;stroke-width:2}.relmap .nd.off text{font-size:26px;font-weight:800;fill:#9a9cab;text-anchor:middle}
 .stage.part,.stage.preview{background:radial-gradient(ellipse at 50% 60%,rgba(226,182,91,.18),transparent 70%)}
 .partcard{display:grid;justify-items:center;gap:6px;padding:10px 0}
 .partcard span{font-size:.85rem;letter-spacing:.4em;color:var(--gold);font-weight:800}
@@ -4804,8 +4804,31 @@ function flashTo(){const me=S.players[0],pot=potTotal();
 const PROFILE={"ジン":{"ph":'降りるのも勝負のうちだ',"ch":1,"lines":[[1,"錨亭で飲んでいる老人。「昔、少しだけポーカーをやっていた」"],[2,'15年前に、突然姿を消した。ロクの昔の相棒'],[4,'傷に触れるのは、迷っているとき。触れないときは、迷いがない'],[5,'あごの傷は20年前、少年のハヤトをかばってできた'],[5,'クセを漏らしたのがハヤトだと、あの日のうちに気づいていた'],[6,"あの日、ブラフを諦めずに負けた。降りることを教えたのは、自分にできなかったからだ"],[7,'最後のクセは本物だった。強い手のとき、傷から手を離す']]},"ゲン":{ph:'配られた札は全部勝負！',ch:1,lines:[[1,'港の酔客。毎晩負けて、毎晩笑って帰る'],[1,'元漁師。腰を痛めて船を降りた。錨のお守りは、その日に店主が壁に掛けてくれたもの'],[7,'15年間、毎晩錨亭でジンの隣に座っていた']]},"店主":{ph:'腹が減ってちゃ勝てないよ',ch:1,lines:[[1,'錨亭の女主人。名物はカレー。ジンを叱れる、ただ一人の人'],[7,'15年前、行き場のなくなったジンを、何も聞かずに錨亭に置いた']]},"ロク":{"ph":"……確率を見てから言え","ch":2,"lines":[[2,'銀の扉の主。15年前、ジンの相棒だった'],[2,'チームの金庫番。鍵のお守りは、昔の倉庫の鍵'],[6,'本当は、ジンに「相談してほしかった」と言いたかった']]},"ハル":{"ph":"今日こそ、ロクおじさんに勝つ","ch":2,"lines":[[2,'銀の扉の常連の大学生。ロクの姪'],[2,"ハンドばかり見るのは、自信がないから"]]},"セキ":{"ph":'降りるのも紳士のたしなみだよ',"ch":3,"lines":[[3,'月影の老紳士。十年前の大会で準優勝'],[6,'あの日、観客席で、ジンが読まれていると気づいたのに黙っていた'],[3,'口癖は、若い頃にジンから聞いた言葉の言い換え']]},"ミナ":{ph:'この曲が終わるまでに勝つね',ch:3,lines:[[3,'月影の歌手。休憩時間に卓で遊ぶ'],[3,'セキに、降りるのをやめさせたいと思っている']]},"レイカ":{"ph":'読めるものなら読んでみなさい',"ch":4,"lines":[[4,'天空のディーラー。わざと逆のクセを見せる'],[4,"15年前、クラウンの見習いディーラーとして、あの日の決勝卓を配った"],[4,"羽のお守りは、クラウンを辞めた日に自分で切った髪飾りの羽"]]},"ソウ":{ph:'落ち着け、落ち着け……',ch:4,lines:[[4,'天空の見習いディーラー。クセが正直すぎる'],[6,'クロウの誘いを断った。「レイカさんの卓で、一人前になりたい」']]},"ハヤト":{"ph":'勝ちは勝ちだ',"ch":5,"lines":[[5,'ジンの元一番弟子。クロウの下で地下の賭場を任されていた'],[5,"マナーの悪さは、あせりのクセ。本当に強い手のときだけ、ジンと同じように静かになる"],[5,'クセを売ったのは「師匠が負ければ、自分を見てくれる」と思ったから'],[7,'本当に欲しかったのは、ジンの「一人前だ」の一言']]},"テツ":{ph:'',ch:5,lines:[[5,'地下の常連。ハヤトに勝てる奴を見たことがない']]},"クロウ":{"ph":'拝見しましょう',"ch":6,"lines":[[6,"クラウンの主。街の看板を5枚まで集めた"],[6,'見せるクセは全部わざと。本当に迷ったときだけ、白い手袋の指先を直す'],[6,'15年前の勝ちを、本人が一番許していなかった']]},"カオル":{"ph":'',"ch":6,"lines":[[6,"川向こうの店の看板の主。口は悪いが、クロウの前では背筋が伸びる"]]},"ゴウ":{"ph":'',"ch":6,"lines":[[6,"山手の店の看板の主。感じの悪い客で、負けるとディーラーのせいにする"]]},"クロダ":{"ph":'',"ch":6,"lines":[[6,"クラウンのフロア。店の責任者で、もめごとを静かに収める"]]},"ケンジ":{"ph":'次こそ俺の番だ',"ch":0,"lines":[[0,"負けを取り返そうとする会社員。強気はあせりの裏返し"]]},"ミサキ":{ph:'あれ、減ってない？',ch:0,lines:[[0,'気ままに見えて、実は一番うまい。チップの増減にすぐ気づく']]},"タロウ":{"ph":"もう少しだけ……","ch":0,"lines":[[0,'心配性。ジンに会う前のあなたに、少し似ている']]},"マツ":{ph:"……降り",ch:1,mob:1,lines:[[1,"錨亭の常連。ゲンが乗っていた船の、元の船長"],[1,"ゲンより先に船を降り、ゲンより先に錨亭にいた"]]},"ナギ":{ph:"見たいじゃん",ch:1,mob:1,lines:[[1,"魚市場の配達。閉店まで粘って、そのまま仕事に行く"],[1,"ゲンに打ち方を習ったことは、誰にも言っていない"]]},"ダイチ":{"ph":"船は待ってくれない","ch":1,"mob":1,"lines":[[1,"南の港町の生まれ。月に一度入港する貨物船の機関士"],[1,"出航の二時間前になると、どんな手でも降りる"]]},"チヅル":{"ph":"言葉より、手を見るの","ch":1,"mob":1,"lines":[[1,"この港で生まれた通訳。港に来る船の言葉を、4つ話す"],[1,"店主とは25年の付き合い。ジンの昔を少しだけ知っている"]]},"ヨシオ":{ph:"今のはね……知らんけど",ch:2,mob:1,lines:[[2,"銀の扉に十年通う、解説好き"],[2,"ロクにだけは、一度も教えたことがない"]]},"リン":{"ph":"見るだけ見るよ","ch":2,"mob":1,"lines":[[2,"ハルの大学の同級生。ハルに連れてこられた"],[2,"席にこだわらないので、ハルとよくもめる"]]},"フミ":{"ph":"同じ手は、二度通じない","ch":2,"mob":1,"lines":[[2,"古い船の家具を直す職人。車いすで来る"],[2,"銀の扉の入口の段差は、ロクが黙って直した"]]},"コウタ":{"ph":"楽しんだもん勝ち","ch":2,"mob":1,"lines":[[2,"港の通関士。荷物の書類を毎日見ている"],[2,"ヨシオの解説を、いちばん楽しそうに聞く"]]},"カズ":{ph:"この前さ、AAで入ったのに……",ch:3,mob:1,lines:[[3,"月影の常連。同じ話を毎回する。ミナは結末を先に言える"],[3,"本当は、あの手で降りられたことに気づいている"]]},"サヤ":{ph:"いま、だいたい3割",ch:3,mob:1,lines:[[3,"確率で降りる学生"],[3,"セキに「確率で降りる人は、確率で負ける」と言われ、意味を考えている"]]},"ノボル":{"ph":"降りないのも、たしなみ","ch":3,"mob":1,"lines":[[3,"東京から来た写真家。30年前に港を撮りに来て、住みついた"],[3,"セキの将棋仲間。二人はいつも逆の打ち方をする"]]},"カナデ":{"ph":"次の曲までに","ch":3,"mob":1,"lines":[[3,"月影の音響係。休憩のあいだだけ卓に座る"],[3,"ミナの声を、いちばん近くで聞いている"]]},"シオン":{ph:"ボタン、動いてないよ",ch:4,mob:1,lines:[[4,"天空のディーラーの手元を、レイカの次によく見ている"],[4,"怒るのはミスのときだけ。負けたときは何も言わない"]]},"アキラ":{"ph":"この前の大会でさ","ch":4,"mob":1,"lines":[[4,"名前を売りたくて、どの店の大会にも出ている"],[4,"夢は、クラウンのメインイベントを一番前で見ること"]]},"ワタル":{"ph":"押せば動く","ch":4,"mob":1,"lines":[[4,"港のタグボートの船長。祖父の代から、この港の船を押している"],[4,"ストラドルのある店が好き。天空にはそのために通う"]]},"トモエ":{"ph":"流れを見るの","ch":4,"mob":1,"lines":[[4,"港の大学で、海の流れを研究している"],[4,"卓ではいつも温かいお茶。レイカと好きな茶葉が同じ"]]},"タクミ":{"ph":"降りていいよ？","ch":5,"mob":1,"lines":[[5,"ハヤトにあこがれて地下に来た"],[5,"ハヤトには、まだ名前を覚えてもらっていない"]]},"ドク":{ph:"……若いな",ch:5,mob:1,lines:[[5,"地下にいちばん長くいる客"],[5,"子どものころのハヤトを知っている"]]},"イワオ":{"ph":"小さく、ゆっくり","ch":5,"mob":1,"lines":[[5,"元船大工。大柄で、静か"],[5,"賭場跡の倉庫の、昔の持ち主。新しい客が困っていると、黙って席を詰める"]]},"ジュン":{"ph":"熱いうちに","ch":5,"mob":1,"lines":[[5,"造船所の溶接工"],[5,"タクミに何度あおられても、ターンまでは動かない"]]},"レン":{"ph":"次は本気出す","ch":6,"mob":1,"lines":[[6,"クラウンの大会に毎回出て、毎回出直す"],[6,"出直すたびに、降りる回数が少しずつ増えている"]]},"イオリ":{"ph":"短いほうが、得意なの","ch":6,"mob":1,"lines":[[6,"チップが少なくなってから強くなる"],[6,"クラウンの大会で、クロウと同じ卓になると、なぜか先に帰る"]]},"マドカ":{"ph":"どの国にも、テーブルがある","ch":6,"mob":1,"lines":[[6,"世界の大会を回るプロ。この街に来るのは、初めて"],[6,"クラウンのメインイベントのうわさを、遠い港で聞いて来た"]]},"タケル":{ph:"（メモ）目で話そう",ch:6,mob:1,lines:[[6,"この街の生まれ。耳が聞こえず、手話と筆談で話す"],[6,"声のクセは効かない。目と手は、だれよりもよく見ている"]]},"クワメ":{ph:"港ごとに、卓の音が違う",ch:3,ship:1,lines:[[3,"テマから来た貨物船の機関長"],[3,"この街の卓の音が、いちばん静かだと言う"]]},"イネス":{ph:"坂の多い港は、いい港",ch:3,ship:1,lines:[[3,"リスボンの航海士"],[3,"港に着くと、まず一番古い店を探す"]]},"ラース":{ph:"雨の日だけ、大きく行く",ch:3,ship:1,lines:[[3,"ベルゲンの漁船の船長"],[3,"雨の日のほうが、なぜか強い"]]},"ファティマ":{ph:"荷も手も、中を見てから",ch:3,ship:1,lines:[[3,"タンジェの積み荷の検査官"],[3,"一度も、開けずに通したことがない"]]},"メイ":{ph:"次の港で、また",ch:3,ship:1,lines:[[3,"航海士の見習い。初めての長い航海"],[3,"寄った港の卓を、ノートに全部書いている"]]},"オリビア":{ph:"灯りは、消えても場所は変わらない",ch:3,ship:1,lines:[[3,"引退した灯台守。貨物船に乗せてもらって旅をしている"],[3,"錨亭の看板の灯りを、海から見たことがある"]]}};
 const FULLNAME={"ダイチ":"Mori Daichi","チヅル":"Hayama Chizuru","フミ":"Kudo Fumi","コウタ":"Nishida Kota","ノボル":"Okabe Noboru","カナデ":"Shiina Kanade","ワタル":"Nakamura Wataru","トモエ":"Mizushima Tomoe","イワオ":"Kurata Iwao","ジュン":"Arai Jun","マドカ":"Tachibana Madoka","タケル":"Saeki Takeru"};
 // 相関図：線は章をクリアすると増える
-const REL_NODES={'ジン':[50,52],'ハヤト':[15,20],'クロウ':[85,20],'ロク':[9,52],'セキ':[38,90],'レイカ':[91,52],'店主':[14,84],'ゲン':[86,84]};
+const REL_NODES={"ジン":[32,50],"ハヤト":[50,4],"クロウ":[68,50],"ロク":[0,50],"セキ":[50,96],"レイカ":[96,4],"店主":[4,96],"ゲン":[4,4]};
 const REL_EDGES=[['ジン','ロク','相棒',2],['ジン','セキ','友人',3],['セキ','クロウ','あの日を見ていた',6],['レイカ','クロウ','あの日の卓を配った',4],['ジン','ハヤト','師弟',5],['ハヤト','クロウ','クセを売った',5],['ジン','クロウ','あの日の相手',6],['ジン','店主','15年かくまった',7],['ジン','ゲン','15年の飲み相手',7]];
+/* 相関図：丸に顔・下に名前、線の上に関係の言葉（Godot 版 notebook_view.gd の RelMap と同じ並べ方。2026-12-22：前は線に番号だけで、下の一覧と見比べていた） */
+function relMapSvg(cl){
+  const W=880,H=560,R=44,seen=e=>e[3]<=cl,on=k=>k==='ジン'||REL_EDGES.some(e=>seen(e)&&(e[0]===k||e[1]===k));
+  const px=R+10,top=R+8,bot=R+34,P=k=>{const [x,y]=REL_NODES[k];return[px+x/100*(W-px*2),top+y/100*(H-top-bot)]};
+  const tw=(t,fs)=>[...t].reduce((a,c)=>a+(c.charCodeAt(0)<256?fs*.62:fs),0);   // 字の幅の見積もり（全角は 1 字、半角は 0.62 字）
+  const hit=(r,[cx,cy],rad)=>{const qx=Math.max(r[0],Math.min(cx,r[0]+r[2])),qy=Math.max(r[1],Math.min(cy,r[1]+r[3]));return Math.hypot(qx-cx,qy-cy)<rad};
+  const meet=(a,b,g)=>a[0]-g<b[0]+b[2]&&b[0]-g<a[0]+a[2]&&a[1]-g<b[1]+b[3]&&b[1]-g<a[1]+a[3];
+  const T=s=>typeof tr==='function'?tr(s):s;   // 英語は先に訳して幅を測る（画面に出てから訳すと札の幅が合わない）
+  const names=Object.keys(REL_NODES).filter(on).map(k=>{const t=T(k),[x,y]=P(k),w=tw(t,15)+16;return{k:t,r:[x-w/2,y+R+3,w,21]}});
+  const free=r=>r[0]>=0&&r[1]>=0&&r[0]+r[2]<=W&&r[1]+r[3]<=H&&Object.keys(REL_NODES).every(k=>!hit(r,P(k),R+4))&&names.concat(labels).every(x=>!meet(x.r,r,3));
+  const labels=[];
+  REL_EDGES.filter(seen).sort((a,b)=>T(b[2]).length-T(a[2]).length).forEach(e=>{const t=T(e[2]),a=P(e[0]),b=P(e[1]),w=tw(t,14)+16,h=22;
+    const d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d)||1,n=[d[1]/l,-d[0]/l];let r=null;
+    for(const t of [.5,.42,.58,.34,.66,.27,.73]){for(const o of [0,1,-1]){const mx=a[0]+d[0]*t+n[0]*o*(h/2+6),my=a[1]+d[1]*t+n[1]*o*(h/2+6),q=[mx-w/2,my-h/2,w,h];if(free(q)){r=q;break}}if(r)break}
+    labels.push({t,r:r||[(a[0]+b[0])/2-w/2,(a[1]+b[1])/2-h/2,w,h]})});
+  const ln=REL_EDGES.map(e=>{const [x1,y1]=P(e[0]),[x2,y2]=P(e[1]);return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${seen(e)?'':' class="off"'}/>`}).join('');
+  const lb=labels.map(({t,r})=>`<g class="rl"><rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="${r[3]/2}"/><text x="${r[0]+r[2]/2}" y="${r[1]+16}">${esc(t)}</text></g>`).join('');
+  const nd=Object.keys(REL_NODES).map((k,i)=>{const [x,y]=P(k);if(!on(k))return`<g class="nd off"><circle cx="${x}" cy="${y}" r="${R}"/><text x="${x}" y="${y+9}">？</text></g>`;
+    const av=avatar(k).replace(/^<svg /,`<svg x="${x-R}" y="${y-R}" width="${R*2}" height="${R*2}" `);
+    return`<g class="nd"><clipPath id="rmc${i}"><circle cx="${x}" cy="${y}" r="${R}"/></clipPath><circle cx="${x}" cy="${y}" r="${R}"/><g clip-path="url(#rmc${i})">${av}</g><circle class="ring" cx="${x}" cy="${y}" r="${R}"/></g>`}).join('');
+  const nm=names.map(({k,r})=>`<g class="rn"><rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="${r[3]/2}"/><text x="${r[0]+r[2]/2}" y="${r[1]+16}">${esc(k)}</text></g>`).join('');
+  return`<svg class="relmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="15年前からの関係">${ln}${lb}${nd}${nm}</svg>`;
+}
 let noteTab='people';
 function showNotebook(tab){
   if(tab)noteTab=tab;
@@ -4832,14 +4855,7 @@ function showNotebook(tab){
       +`<article class="rcard"><h4>称号をもらったとき</h4><ul>${TITLES.filter(t=>got[t.id]).map(t=>`<li>「${esc(t.jin)}」<small>（${esc(t.name)}）</small></li>`).join('')||'<li class="lk">まだありません</li>'}</ul></article>`;
     if(!cl)body='<p class="lk">第1章をクリアすると、ジンの言葉が書き込まれます。</p>'+body;
   }else{
-    const seen=e=>e[3]<=cl,on=k=>k==='ジン'||REL_EDGES.some(e=>seen(e)&&(e[0]===k||e[1]===k));
-    const P=k=>REL_NODES[k];
-    body=`<svg class="relmap" viewBox="0 0 100 100" role="img" aria-label="15年前からの関係">
-      ${REL_EDGES.map(e=>{const a=P(e[0]),b=P(e[1]);if(!seen(e))return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="off"/>`;
-        const k=REL_EDGES.filter(seen).indexOf(e)+1,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
-        return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/><circle cx="${mx}" cy="${my}" r="2.8" class="enum"/><text x="${mx}" y="${my+1.1}" class="el">${k}</text>`}).join('')}
-      ${Object.keys(REL_NODES).map(k=>{const [x,y]=P(k);return`<g class="nd${on(k)?'':' off'}"><circle cx="${x}" cy="${y}" r="7.5"/><text x="${x}" y="${y+1.2}">${on(k)?esc(k):'？'}</text></g>`}).join('')}
-    </svg><ol class="rellist">${REL_EDGES.filter(seen).map(e=>`<li>${esc(e[0])}と${esc(e[1])}：${esc(e[2])}</li>`).join('')}</ol><p class="exnote">章をクリアするたびに、15年前の関係が少しずつ書き込まれます。</p>`+ilNote();
+    body=relMapSvg(cl)+`<p class="exnote">章をクリアするたびに、15年前の関係が少しずつ書き込まれます。</p>`+ilNote();
   }
   $('noteBody').innerHTML=body;
   $('noteTabs').innerHTML=tabs.map(([k,l])=>`<button class="mini${k===noteTab?' on':''}" data-nt="${k}" aria-pressed="${k===noteTab}">${l}</button>`).join('');
