@@ -139,7 +139,7 @@ const BOT = `(() => {
     for (const id of CLICK) { const b = $(id); if (vis(b) && !b.disabled) return b }
     // 場面・はしご・席選びなどのボタン
     for (const sel of ['#vs button', '#runBox button', '#between button:not(#btnQuit)', '#quiz button', '#scene button']) {
-      const b = [...document.querySelectorAll(sel)].find(x => vis(x) && !x.disabled && !/^(runHome|btnSkip|btnPen|btnShot|btnSave|btnAlt|runShot)$/.test(x.id));
+      const b = [...document.querySelectorAll(sel)].find(x => vis(x) && !x.disabled && !/^(runHome|btnSkip|btnPen|btnShot|btnSave|btnAlt|runShot|btnLog|btnAuto)$/.test(x.id));   // btnLog・btnAuto は会話の履歴と自動送り（Web #296）。先に並ぶので押し続け、第1章の最初の判断まで 22 回増えた（2026-12-22 #178）
       if (b) return b;
     }
     return null;
