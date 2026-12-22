@@ -210,6 +210,9 @@ async function run({ browser, file, quick, part = null }) {
     // D 物語の章の配り（research/配り札と場札の操作_実装仕様.md §6・§7）：第1〜5章をゲームの CPU と同じ考え方で（弱い手の続き・フロップの絡み・目標の場面）、
     // 第4・5章・第11〜14章をクセを読んで打つ（読み勝ちのあとに負けない）
     ...[0, 1, 2, 3, 4].map(k => [`startChapter(CHAPTERS[${k}],true)`, 'cpu', quick ? 60 : 200, , 'D']),
+    // 第1章のフロップの絡み（rule:deal-flop）は 1 対戦で約 50 フロップしか数えられず、本当の約 19% でも 1 割ほど 25% を超えて ❌ になった（2026-12-22 last-tell #178）。
+    // 第1章だけ種を変えて 3 対戦足し、約 200 フロップで決める（かっこで包んで種を変える）
+    ...[1, 2, 3].map(n => ['('.repeat(n) + 'startChapter(CHAPTERS[0],true)' + ')'.repeat(n), 'cpu', quick ? 60 : 200, , 'D']),
     ...[3, 4].map(k => [`(startChapter(CHAPTERS[${k}],true))`, 'tell', quick ? 40 : 120, , 'D']),
     ...[0, 1, 2, 3].map(k => [`startP2(PART2[${k}],true)`, 'tell', quick ? 40 : 100, st7, 'D']),
   ];
@@ -304,9 +307,10 @@ async function run({ browser, file, quick, part = null }) {
       const c15 = [1, 2, 3, 4, 5], hands = sumOf(c15, 'hands'), w3a = (dd[1] || {}).weak3 || 0, w4 = c15.map(c => [c, (dd[c] || {}).weak4 || 0]).filter(x => x[1]);
       items.push({ id: 'rule:deal-weakrun', title: '物語の章で、弱い手が続かない（第1章は3回続くのが0回、ほかの章は4回続くのが0回）', status: hands < 100 ? 'warn' : (w3a || w4.length) ? 'fail' : 'ok',
         detail: `第1〜5章 ${hands}ハンド：第1章で3回続いた ${w3a}回、4回続いた ${w4.length ? w4.map(x => `${name(x[0])} ${x[1]}回`).join('、') : '0回'}（2回続いた ${sumOf(c15, 'weak2')}回・3回続いた ${sumOf(c15, 'weak3')}回は数えるだけ。ディーラーのミスで配り直したハンドは数えない）${hands < 100 ? '（100ハンドは見たい）' : ''}` });
-      const fl = sumOf([1], 'flop'), air = sumOf([1], 'air'), pa = fl ? Math.round(air / fl * 100) : 0;
-      items.push({ id: 'rule:deal-flop', title: 'フロップまで残ったハンドで、自分に何も絡まない割合が 25% 以下（第1章）', status: fl < 30 ? 'warn' : pa > 25 ? 'fail' : 'ok',
-        detail: `第1章でフロップまで残った ${fl}ハンドのうち、ペア（自分の札で）も4枚のドローも無い ${air}回（${pa}%）${fl < 30 ? '（30ハンドは見たい）' : ''}。第2〜5章は ${sumOf([2, 3, 4, 5], 'flop')}ハンド中 ${sumOf([2, 3, 4, 5], 'air')}回（数えるだけ）` });
+      // 少ないと揺れで外れる（50 フロップだと 19% でも 1 割ほど 25% を超える）ので、120 フロップに届かなければ ⚠ だけ（quick は数えるだけ）
+      const FLOP_MIN = quick ? 30 : 120, fl = sumOf([1], 'flop'), air = sumOf([1], 'air'), pa = fl ? Math.round(air / fl * 100) : 0;
+      items.push({ id: 'rule:deal-flop', title: 'フロップまで残ったハンドで、自分に何も絡まない割合が 25% 以下（第1章）', status: fl < FLOP_MIN ? 'warn' : pa > 25 ? 'fail' : 'ok',
+        detail: `第1章でフロップまで残った ${fl}ハンドのうち、ペア（自分の札で）も4枚のドローも無い ${air}回（${pa}%）${fl < FLOP_MIN ? `（${FLOP_MIN}ハンドは見たい）` : ''}。第2〜5章は ${sumOf([2, 3, 4, 5], 'flop')}ハンド中 ${sumOf([2, 3, 4, 5], 'air')}回（数えるだけ）` });
       const cl = [2, 3, 4], ln = sumOf(cl, 'lesson'), lb = sumOf(cl.concat([11, 12, 13, 14, 15]), 'lessonBad'), lo = [1, 5, 6, 7].filter(c => (dd[c] || {}).lesson);
       items.push({ id: 'rule:deal-lesson', title: '章の目標の場面（lessonScene）は第2・3・4章と第二部だけ、3ハンドのうち2ハンドまで', status: (lb || lo.length) ? 'fail' : !ln ? 'warn' : 'ok',
         detail: `第2〜4章 ${sumOf(cl, 'hands')}ハンドで ${ln}回（3の倍数のハンドで起きた ${lb}回）${lo.length ? '、ほかの章で起きた：' + lo.map(name).join('、') : ''}${ln ? '' : '（1回も起きていない）'}` });
