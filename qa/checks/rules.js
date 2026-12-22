@@ -242,7 +242,7 @@ async function run({ browser, file, quick, part = null }) {
     { const FAIR_MIN = 20, f = res[jobs.findIndex(j => j[0] === `(($('freeSize').value='6',startFree()))`)], st = of('A').map(k => res[k]).reduce(merge, EMPTY);
       items.push({ id: 'rule:fair-free', title: 'フリー対戦の札は、配りを変える仕組み（入口 LT.dealRun に登録したもの全部）で変わらない',
         status: f.dealFreeCalls < FAIR_MIN ? 'fail' : f.dealFreeChanged ? 'fail' : 'ok',
-        detail: !f.dealFreeCalls ? `数えられなかった（${f.dealEntry ? '入口 LT.dealRun' : 'dealHelp'} が ${f.hands}ハンドで1回も呼ばれていない。呼ぶ所が変わったら、この検査も直す）` : f.dealFreeCalls < FAIR_MIN ? `フリー対戦が ${f.dealFreeCalls}回しか配られなかった（${FAIR_MIN}回は見たい。途中で止まった？）` : `フリー対戦 ${f.dealFreeCalls}回配って、札が変わったのは ${f.dealFreeChanged}回${f.dealFreeChanged ? '（フリー対戦の札が公平でない）' : ''}（くらべ：物語の章では ${st.dealStoryCalls}回のうち ${st.dealStoryChanged}回変わった）` }) }
+        detail: !f.dealFreeCalls ? `数えられなかった（${f.dealEntry ? '入口 LT.dealRun' : 'dealHelp'} が ${f.hands}ハンドで1回も呼ばれていない。呼ぶ所が変わったら、この検査も直す）` : f.dealFreeCalls < FAIR_MIN ? `フリー対戦が ${f.dealFreeCalls}回しか配られなかった（${FAIR_MIN}回は見たい。60 ハンドを 200 秒で打ち切る。止まったか、卓の進みが遅くなった。2026-12-22 は直近の5手の顔の写しで半分の速さに落ちていた＝last-tell #176・godot #312。前の版と同じ種で 200 秒に何ハンド進むかを比べる）` : `フリー対戦 ${f.dealFreeCalls}回配って、札が変わったのは ${f.dealFreeChanged}回${f.dealFreeChanged ? '（フリー対戦の札が公平でない）' : ''}（くらべ：物語の章では ${st.dealStoryCalls}回のうち ${st.dealStoryChanged}回変わった）` }) }
     const [s1, s1b, tour6, tour14, ura6] = res;
     // S1 BBアンティ
     const a = merge(s1, s1b);
