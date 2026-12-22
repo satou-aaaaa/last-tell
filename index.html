@@ -11600,7 +11600,9 @@ function blName(i){const p=S.players[i];if(p.human)return blEn()?'You':'あな�
   return nm}
 // 名前の左に小さな顔（相手の名前はふだん卓に出ないので、名前だけでは卓のどの人か分からなかった。2026-12-22 satou、PC 版と同じ）。自分は同じ幅を空ける
 function blFace(i){const p=S.players[i];if(!p||p.human)return '<span class="blf"></span>';
-  try{return `<span class="blf">${avatar(p.name)}</span>`}catch(e){return '<span class="blf"></span>'}}
+  // 卓に出ている顔の絵を写す。avatar() をもう一度呼ぶと、絵の id に Math.random を使うので CPU の乱数がずれ、
+  // 種を決めた検査の配りの数がずれた（last-tell #175 の rules：表示だけの変更で 26%）。表示は乱数を使わない
+  try{const b=document.querySelector('#bust'+i+' .body svg');return `<span class="blf">${b?b.outerHTML:''}</span>`}catch(e){return '<span class="blf"></span>'}}
 function blPush(i,type,toCall){const p=S.players[i];if(!p)return;
   const L=S.bl&&S.bl.h===S.handNo?S.bl:(S.bl={h:S.handNo,a:[]});
   const bet=/^(ベット|ストラドル)/.test(p.lastAct||'')?'bet':'raise';
