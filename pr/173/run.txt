@@ -1,0 +1,5 @@
+branch: claude/project-thread-cwu1s5
+sha: 9b8b360b4b5ddb95877e72865cf200d205b09a72
+run: https://github.com/satou-aaaaa/last-tell/actions/runs/50973100973
+full: false
+at: 2026-12-22T04:56:20Z

@@ -1,0 +1,5 @@
+branch: claude/project-thread-fy7xhd
+sha: 5240c53bcb4e87e216b884f025de3658a1450601
+run: https://github.com/satou-aaaaa/last-tell/actions/runs/50803459358
+full: false
+at: 2026-12-21T12:59:55Z

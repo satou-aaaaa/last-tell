@@ -1,0 +1,5 @@
+branch: claude/project-thread-7qmdlf
+sha: f5eee60c92c2fa24d4ad70d90a3e23145d02d36d
+run: https://github.com/satou-aaaaa/last-tell/actions/runs/51240073727
+full: false
+at: 2026-12-23T04:06:56Z
