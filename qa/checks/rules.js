@@ -239,10 +239,14 @@ async function run({ browser, file, quick, part = null }) {
   const note = f => added.includes(f) ? MORE : '';
   if (want('A')) {
     // 途中で止まって数ハンドしか見ていないのに通さない（CodeRabbit PR #122）。負けて早く終わることもあるので、目標の数ではなく最低の数にする
-    { const FAIR_MIN = 20, f = res[jobs.findIndex(j => j[0] === `(($('freeSize').value='6',startFree()))`)], st = of('A').map(k => res[k]).reduce(merge, EMPTY);
+    // 200 秒で配れる回数は、早く降り合うハンドが多いかの運でも倍ほど変わる（同じ速さの版どうしで 48 秒に 7〜18 回。last-tell #180 は 17 回で ❌ になったが、前の版と描き直しの速さは同じだった）。
+    // 足りないときは種を変えてもう 200 秒打ち、合わせて 30 回に届かなければ ❌（1 回目だけで足りるときより多めに求め、卓の進みが半分に落ちたのも見のがさない）
+    const fairK = jobs.findIndex(j => j[0] === `(($('freeSize').value='6',startFree()))`), fair1 = res[fairK].dealFreeCalls || 0, fairMore = fair1 > 0 && fair1 < 20 && !res[fairK].dealFreeChanged;
+    if (fairMore) await play([fairK], 1);
+    { const FAIR_MIN = fairMore ? 30 : 20, f = res[fairK], st = of('A').map(k => res[k]).reduce(merge, EMPTY);
       items.push({ id: 'rule:fair-free', title: 'フリー対戦の札は、配りを変える仕組み（入口 LT.dealRun に登録したもの全部）で変わらない',
         status: f.dealFreeCalls < FAIR_MIN ? 'fail' : f.dealFreeChanged ? 'fail' : 'ok',
-        detail: !f.dealFreeCalls ? `数えられなかった（${f.dealEntry ? '入口 LT.dealRun' : 'dealHelp'} が ${f.hands}ハンドで1回も呼ばれていない。呼ぶ所が変わったら、この検査も直す）` : f.dealFreeCalls < FAIR_MIN ? `フリー対戦が ${f.dealFreeCalls}回しか配られなかった（${FAIR_MIN}回は見たい。60 ハンドを 200 秒で打ち切る。止まったか、卓の進みが遅くなった。2026-12-22 は直近の5手の顔の写しで半分の速さに落ちていた＝last-tell #176・godot #312。前の版と同じ種で 200 秒に何ハンド進むかを比べる）` : `フリー対戦 ${f.dealFreeCalls}回配って、札が変わったのは ${f.dealFreeChanged}回${f.dealFreeChanged ? '（フリー対戦の札が公平でない）' : ''}（くらべ：物語の章では ${st.dealStoryCalls}回のうち ${st.dealStoryChanged}回変わった）` }) }
+        detail: !f.dealFreeCalls ? `数えられなかった（${f.dealEntry ? '入口 LT.dealRun' : 'dealHelp'} が ${f.hands}ハンドで1回も呼ばれていない。呼ぶ所が変わったら、この検査も直す）` : f.dealFreeCalls < FAIR_MIN ? `フリー対戦が ${f.dealFreeCalls}回しか配られなかった（${FAIR_MIN}回は見たい。60 ハンドを 200 秒で打ち切る${fairMore ? `のを 2 回、1 回目は ${fair1}回` : ''}。止まったか、卓の進みが遅くなった。2026-12-22 は直近の5手の顔の写しで半分の速さに落ちていた＝last-tell #176・godot #312。前の版と同じ種で 200 秒に何ハンド進むかを比べる）` : `フリー対戦 ${f.dealFreeCalls}回配って${fairMore ? `（1 回目は ${fair1}回だけだったので、もう 1 回打った）` : ''}、札が変わったのは ${f.dealFreeChanged}回${f.dealFreeChanged ? '（フリー対戦の札が公平でない）' : ''}（くらべ：物語の章では ${st.dealStoryCalls}回のうち ${st.dealStoryChanged}回変わった）` }) }
     const [s1, s1b, tour6, tour14, ura6] = res;
     // S1 BBアンティ
     const a = merge(s1, s1b);
