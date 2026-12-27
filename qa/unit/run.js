@@ -5,7 +5,7 @@
 'use strict';
 const path = require('path');
 const { load } = require('./load');
-const TESTS = ['eval', 'pots', 'betting', 'seats', 'reads', 'deal', 'kata_text', 'stall', 'ci_flake'];
+const TESTS = ['eval', 'pots', 'betting', 'seats', 'reads', 'chips', 'deal', 'kata_text', 'stall', 'ci_flake'];
 function run(target) {
   const G = load(target), items = [];
   for (const t of TESTS) {

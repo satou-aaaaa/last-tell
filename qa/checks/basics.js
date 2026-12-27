@@ -149,6 +149,61 @@ async function allinWords(browser, file) {
   } finally { await ctx.close() }
 }
 
+// 2026-12-27 PC 版から移したもの（ハンドの終わり）：ジンの赤ペンが、まだ名乗っていない相手を本当の名前で呼ばない・
+// チップの音が額で変わり、分けるポットは一人ずつ鳴る・フリー対戦の終わりに「対局のまとめ」
+// 名前は決まった所だけ見ると別の道から漏れるので、打っている間ずっと、画面に見えている字の全部（ハンドの記録・クセの記録も）で探す（吹き出しの中身も）
+async function handEnd(browser, file) {
+  const { ctx, page } = await H.openGame(browser, file, { lite: false, storage: H.UNLOCKED });   // クリア済みにすると、まだ名乗っていない常連が席に着く
+  try {
+    if (!(await page.evaluate(() => !!Rules.chipSnd && !!$('recapBox')))) return null;
+    await page.evaluate(() => { window.__leak = {}; window.__snd = []; window.__scan = 0;
+      const o = Sound.sfx; Sound.sfx = function (...a) { __snd.push(a); return o.apply(this, a) };
+      window.__names = () => { if (!S || !S.players || $('game').hidden) return; const un = S.players.filter(p => !p.human && LOOKNAME[p.name] && !knownName(p.name)).map(p => p.name); if (!un.length) return; __scan++;
+        const w = document.createTreeWalker($('game'), NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const h = un.find(x => n.data.includes(x)); if (h && n.parentElement.getClientRects().length && !n.parentElement.closest('style,script')) __leak[h + '：' + n.data.trim().slice(0, 40) + '（' + (n.parentElement.id || n.parentElement.className || n.parentElement.tagName) + '）'] = n.parentElement.parentElement.outerHTML.slice(0, 200) } } });
+    await page.evaluate(`($('freeSize').value='6',$('freeRule').value='',startFree(),S.players.forEach(p=>{p.chips=p.start=5000000}))`);   // 途中で飛ばないよう多めに
+    await H.startBot(page, { policy: 'call', maxHands: 99 });
+    await page.evaluate(() => { window.__nmT = setInterval(__names, 100); const B = __bot, t = B.tick; B.tick = function () { if (S && S.players && !S.handOver && S.toAct === 0 && !$('controls').hidden) { if (B.hands >= 5) { B.done = true; return } if (S.currentBet - S.players[0].bet > 20 * BB()) { act(0, 'fold'); return } } t() }; clearInterval(B.timer); B.timer = setInterval(B.tick, 4) });   // 大きな賭けには降りる（途中で飛ばない）
+    for (let k = 0; k < 600 && !(await page.evaluate(() => __bot.done)); k++) await page.waitForTimeout(100);
+    return await page.evaluate(async () => {
+      if (!__bot.done) return ['自分の番まで進まなかった'];
+      $('logBox').open = true; __names(); $('logBox').open = false;
+      clearInterval(__bot.timer); clearInterval(__nmT); const bad = [], P = S.players, wait = ms => new Promise(f => __qaST(f, ms));
+      const suits = [...new Set(S.deck.map(c => c.s))], mk = t => t.split(' ').map(x => ({ r: { A: 14, K: 13, Q: 12, J: 11 }[x[0]] || +x[0], s: suits[+x[1]] })), bb = BB();
+      // 1. 音：打っている間、賭け・寄せ・押し出しに額が付いている
+      for (const k of ['bet', 'collect', 'push']) { const a = __snd.filter(x => x[0] === k); if (!a.length && k !== 'push') bad.push(`音「${k}」が一度も鳴らない`); else if (a.some(x => !(x[1] > 0))) bad.push(`音「${k}」に額が付いていない`) }
+      if (!__snd.some(x => x[0] === 'land')) bad.push('寄せた賭けがポットに着く音が無い');
+      // 2. 薄いボタン：自分の番でないときは、操作ボタン（前の番の額）を出さない
+      S.toAct = 1; render(); if ($('btnCall').getClientRects().length) bad.push('自分の番でないのに「' + $('btnCall').innerText.replace(/\n/g, ' ') + '」が見える'); S.toAct = 0;
+      // 3. 赤ペン：名乗っていない相手は呼び名で（ひとことの行・ハンドの記録・終わりの三行から開く行）
+      const q = P.find(p => !p.human && LOOKNAME[p.name]); if (!q) bad.push('呼び名のある相手がいない');
+      const kn = knownName; knownName = n => q && n === q.name ? false : kn(n);
+      const put = (street, board, ps) => { P.forEach((p, i) => { const a = ps[i]; Object.assign(p, { out: false, ante: 0, bet: 0, acted: true, lastAct: '', won: 0, show: false, mucked: false, score: null, hname: '', folded: !a, total: a ? a[1] : 0, chips: a ? a[2] : 50000, allIn: !!a && !a[2] }); if (a) p.hand = mk(a[0]) });
+        Object.assign(S, { street, board: mk(board), runout: true, reveal: false, toAct: -1, currentBet: 0, handOver: false, board2: null, aggr: -1, riverAggr: -1 }); if (S.vf) S.vf.res = 0; render() };
+      const R0 = JSON.stringify(S.recap || null); if (!S.recap || S.recap.hands < 4) bad.push('対局のまとめの数が付いていない ' + R0);
+      const h0 = S.recap ? S.recap.hands : 0; __snd.length = 0;
+      put('river', 'K0 K1 72 43 20', [['A2 31', 20 * bb, bb], ['A3 32', 20 * bb, 5 * bb]]); showdown(); await wait(400);
+      { const a = __snd.filter(x => x[0] === 'push'); if (a.length !== 2 || !(a[1][3] > 0)) bad.push('分けるポットを一人ずつ押し出す音になっていない ' + JSON.stringify(a)) }
+      if ($('recapBox').getClientRects().length) bad.push('対局の途中で「対局のまとめ」が出た');
+      if (q) { S.myActs = [{ street: 'turn', type: 'call', toCall: bb, pot: 10 * bb, eq: .9, tell: { name: q.name, m: 'strong' } }]; $('btnPen').onclick();
+        if (!/クセが出ていた/.test($('betweenHint').textContent)) bad.push('赤ペンの行が出ない「' + $('betweenHint').textContent + '」');
+        $('logBox').open = true; const hd = document.querySelector('#log li.hd[data-h59]'); if (hd) openPen59({ no: +hd.dataset.h59, line: '顔を見ていたか？', x: `（ターンで、${q.name}のクセが出ていた）` }); else bad.push('ハンドの記録の頭が無い');
+        { const li = document.querySelector('#log li.pen59'); if ([$('betweenHint'), li].some(e => !e || e.textContent.includes(q.name))) bad.push('赤ペンが本当の名前で呼んだ「' + $('betweenHint').textContent + '｜' + (li ? li.textContent : '記録に行が無い') + '」') } $('logBox').open = false;
+        noteTell(q.name, Object.keys(CUE_LABEL)[0], 'strong'); renderNotes(); if ($('notes').textContent.includes(q.name)) bad.push('クセの記録に本当の名前が出た');
+        const o = P.find(p => !p.human && p !== q), b = { l: [[o.name, q.name + 'さん、今日も早いね']] }; o.chips = q.chips = 50000; if (bFit(b)) bad.push('名乗っていない相手の名を呼ぶ掛け合いを選ぶ');
+        if (whoText('メインイベント' + q.name + 'ー') !== 'メインイベント' + q.name + 'ー') bad.push('長いカタカナの言葉の一部まで呼び名に替えた'); if (!whoText(q.name + 'さん').endsWith('さん') || whoText(q.name + 'さん').includes(q.name)) bad.push('文の中の名前が呼び名に替わらない') }
+      // 4. 最後の一人になった：まとめが出て、数が合い、枠からはみ出さない
+      put('river', 'K0 K1 K2 43 20', [['K3 A1', 40 * bb, 6000000], ['A3 32', 40 * bb, 0]]); P.forEach((p, i) => { if (i > 1) p.chips = 0 }); showdown(); await wait(400);
+      const b = $('recapBox'), tx = [...b.querySelectorAll('div')].map(d => d.innerText.replace(/\s+/g, ' ')).join('｜');
+      if (S.result !== 'win' || !b.getClientRects().length) bad.push('勝負が終わっても「対局のまとめ」が出ない（' + S.result + '）');
+      else { if (!tx.includes('打ったハンド ' + (h0 + 2)) || !tx.includes('一番強い役 フォーカード') || !tx.includes('一番多かった持ち点 ' + fmt(P[0].chips))) bad.push('まとめの数が合わない「' + tx + '」');
+        const r = b.getBoundingClientRect(), w = $('between').getBoundingClientRect(); if (r.left < w.left - 1 || r.right > w.right + 1 || [...b.querySelectorAll('div')].some(d => d.scrollWidth > d.clientWidth + 1)) bad.push('まとめが枠からはみ出した') }
+      CFG.run = { t: 0 }; render(); if (b.getClientRects().length) bad.push('はしごで「対局のまとめ」が出た'); CFG.run = null;
+      if (!__scan) bad.push('名乗っていない相手のいる卓を一度も見ていない');
+      const L = Object.keys(__leak); if (L.length) bad.push('名乗っていない相手の本当の名前が見えた：' + L.slice(0, 5).join(' ／ '));
+      return bad.concat(__qa.errors.slice(0, 2)) });
+  } finally { await ctx.close() }
+}
+
 async function run({ browser, file, quick }) {
   const items = [];
   // 役の判定は qa/unit（unit:eval-fixed・unit:eval-random）へ移した。ここは打ちながら確かめる（ゲームが決まりを正しく呼んでいるか）
@@ -168,8 +223,10 @@ async function run({ browser, file, quick }) {
   row('basic:pots', 'ショーダウンの配り方が正しい（一番強い手が受け取る、強い手より多く取らない、引き分けは等分）', 'sdBad', `ショーダウン ${sd}回、違反0`);
   { let r; try { r = await allinWords(browser, file) } catch (e) { r = ['測れなかった：' + e.message] }
     if (r) items.push({ id: 'basic:allin-words', title: 'オールインのまわり：全部のコールの字と確かめ・返す分とポットの額・引き分けとサイドポットの帯・小さいポットで声を出さない', status: r.length ? 'fail' : 'ok', detail: r.length ? r.join(' / ') : '6場面すべて期待どおり' }) }
+  { let r; try { r = await handEnd(browser, file) } catch (e) { r = ['測れなかった：' + e.message] }
+    if (r) items.push({ id: 'basic:hand-end', title: 'ハンドの終わり：名乗っていない相手の名前が漏れない・チップの音は額で変わる・薄いボタンに前の額を残さない・対局のまとめ', status: r.length ? 'fail' : 'ok', detail: r.length ? r.join(' / ') : 'すべて期待どおり' }) }
   const errs = [...new Set(res.flatMap(r => [...(r.errs || []), ...(r.errors || [])]))];
   if (errs.length) items.push({ id: 'basic:probe-errors', title: 'ルールの基本を確かめている間のエラー', status: 'fail', detail: errs.slice(0, 3).join(' / ') });
   return { name: 'ルールの基本（ノーリミットホールデム）', items };
 }
-module.exports = { run, EVAL, allinWords };
+module.exports = { run, EVAL, allinWords, handEnd };
