@@ -110,6 +110,45 @@ async function session(browser, file, start, policy, hands, opts = {}) {
   } finally { await ctx.close() }
 }
 
+// オールインのまわりの見せ方（PC 版 #348 を移した分。2026-12-27）：決まった手札・場札・賭けを置いて、出る字と額を読む
+//   前は、返す分まで足したポットのまま札をめくり、サイドポットも「引き分け」と出し、手持ち全部のコールの額だけでは全部だと分かりにくかった。どの検査も字を見ていなかった
+async function allinWords(browser, file) {
+  const { ctx, page } = await H.openGame(browser, file, {});
+  try {
+    if (!(await page.evaluate(() => typeof backOf === 'function' && !!Rules.winGroups))) return null;
+    await page.evaluate(`($('freeSize').value='4',$('freeRule').value='',startFree())`);
+    await H.startBot(page, { policy: 'call', maxHands: 4 });
+    await page.evaluate(() => { const B = __bot, t = B.tick; B.tick = function () { if (S && S.players && !S.handOver && S.toAct === 0 && !$('controls').hidden) { B.done = true; return } t() }; clearInterval(B.timer); B.timer = setInterval(B.tick, 4) });
+    for (let k = 0; k < 300 && !(await page.evaluate(() => __bot.done)); k++) await page.waitForTimeout(100);
+    return await page.evaluate(async () => {
+      if (!__bot.done) return ['自分の番まで進まなかった'];
+      clearInterval(__bot.timer); const bad = [], P = S.players, wait = ms => new Promise(f => setTimeout(f, ms));
+      const suits = [...new Set(S.deck.map(c => c.s))], mk = t => t.split(' ').map(x => ({ r: { A: 14, K: 13, Q: 12, J: 11 }[x[0]] || +x[0], s: suits[+x[1]] }));
+      const want = (n, got, re) => { if (!re.test(String(got))) bad.push(n + '「' + got + '」') };
+      // 1. コールで手持ちが全部なくなる：字と確かめ
+      P[0].chips = 1500; P[1].bet = P[1].total = S.currentBet = P[0].bet + 4000; render();
+      want('全部のコールの字', $('btnCall').innerText.replace(/\n/g, '|'), /オールイン\|コール 1,500/);
+      $('btnCall').click(); if (P[0].chips !== 1500) bad.push('全部のコールが 1 回で決まった（オールイン確認が働かない）'); clearArm();
+      const crowd = []; { const o = crowdSay; crowdSay = function (t) { crowd.push(t); return o.apply(this, arguments) } }
+      const put = (street, board, ps) => { document.querySelectorAll('#table > .vfres').forEach(e => e._dispose && e._dispose());
+        P.forEach((p, i) => { const q = ps[i]; Object.assign(p, { out: false, ante: 0, bet: 0, acted: true, lastAct: '', won: 0, show: false, mucked: false, score: null, hname: '', folded: !q, total: q ? q[1] : 0, chips: q ? q[2] : 50000, allIn: !!q && !q[2] }); if (q) p.hand = mk(q[0]) });
+        Object.assign(S, { street, board: mk(board), runout: true, reveal: false, toAct: -1, currentBet: 0, handOver: false, crowdHand: -1, board2: null, aggr: -1, riverAggr: -1 }); if (S.vf) S.vf.res = 0; render() };
+      // 2. 返す分：ポットに入れず、本人の山に見せる（ゲームの数は変えない）
+      put('flop', 'K0 K1 72', [['A2 A1', 80000, 0], ['Q2 Q1', 9000, 0]]);
+      if (potV() !== 18000) bad.push('返す分を引いたポットが ' + potV() + '（18000 のはず）'); want('返したあとの自分の山', $('mine').querySelector('.chp').innerText, /71,000/); if (P[0].chips !== 0) bad.push('見せ方だけのはずが、チップの数が変わった');
+      if (document.querySelector('#table .ltcrowd')) bad.push('卓の後ろに人影がある');
+      // 3. 勝ち負けの帯：引き分け・サイドポット
+      const res = () => { const v = document.querySelector('#table > .vfres'); return v ? v.innerText.replace(/\n/g, ' ') : '帯なし' };
+      const B = 'K0 K1 72 43 20', end = async (n, ps, re) => { put('river', B, ps); showdown(); await wait(400); want(n, res(), re) };
+      await end('引き分け', [['A2 31', 10000, 0], ['A3 32', 10000, 20000]], /引き分け：あなた・.+\+10,000 ずつ/);
+      if (crowd.length) bad.push('10BB のポットで周りの客が声を上げた');
+      await end('サイドポット', [['71 73', 6000, 0], ['A3 32', 20000, 20000], ['Q3 J2', 20000, 20000]], /あなたの勝ち.+\+18,000.+サイドポット：.+\+28,000/);
+      if (!crowd.length) bad.push('大きいオールインで周りの客の声が出ない');
+      await end('ほかの 2 人の引き分け', [['Q2 J1', 10000, 20000], ['A3 32', 10000, 20000], ['A2 33', 10000, 20000]], /引き分け：.+・.+\+15,000 ずつ.*あなた：/);
+      return bad.concat(__qa.errors.slice(0, 2)) });
+  } finally { await ctx.close() }
+}
+
 async function run({ browser, file, quick }) {
   const items = [];
   // 役の判定は qa/unit（unit:eval-fixed・unit:eval-random）へ移した。ここは打ちながら確かめる（ゲームが決まりを正しく呼んでいるか）
@@ -127,8 +166,10 @@ async function run({ browser, file, quick }) {
   row('basic:blinds', 'SBとBBが正しい席から正しい額で出る（2人のときはボタンがSB）', 'blindBad', `フリー対戦 ${hands}ハンドで違反0`);
   row('basic:order', '最初に話す人が正しい（プリフロップはBBの左、フロップからはボタンの左）', 'orderBad', '違反0');
   row('basic:pots', 'ショーダウンの配り方が正しい（一番強い手が受け取る、強い手より多く取らない、引き分けは等分）', 'sdBad', `ショーダウン ${sd}回、違反0`);
+  { let r; try { r = await allinWords(browser, file) } catch (e) { r = ['測れなかった：' + e.message] }
+    if (r) items.push({ id: 'basic:allin-words', title: 'オールインのまわり：全部のコールの字と確かめ・返す分とポットの額・引き分けとサイドポットの帯・小さいポットで声を出さない', status: r.length ? 'fail' : 'ok', detail: r.length ? r.join(' / ') : '6場面すべて期待どおり' }) }
   const errs = [...new Set(res.flatMap(r => [...(r.errs || []), ...(r.errors || [])]))];
   if (errs.length) items.push({ id: 'basic:probe-errors', title: 'ルールの基本を確かめている間のエラー', status: 'fail', detail: errs.slice(0, 3).join(' / ') });
   return { name: 'ルールの基本（ノーリミットホールデム）', items };
 }
-module.exports = { run, EVAL };
+module.exports = { run, EVAL, allinWords };

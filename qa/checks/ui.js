@@ -42,10 +42,10 @@ const SCENES = [
   // 改善提案 2026-10-15b 案5：章クリアの「この章の読み」（読み勝ちの見返し）。札・名前・クセが画面に収まるか（v87 レビュー）
   { key: '読み勝ちの見返し', prep: `startChapter(CHAPTERS[3],true)`, myTurn: true, street: 'flop', settle: 3400,
     after: `(MF_REPLAY.ms=1e7,(()=>{const o=S.players.find(p=>!p.human&&!p.out&&p.hand&&p.hand.length);mfReplay({pot:1,name:o.name,cue:'smile',act:'call',hand:o.hand.slice(),board:S.board.slice(),hand2:S.players[0].hand.slice()})})())` },
-  // 改善提案 2026-10-15b 案4：人だかり（オールインがコールされたとき）。影と「おお……」の声が札・名札・ボタンに重ならないか
+  // 改善提案 2026-10-15b 案4：人だかり（オールインがコールされたとき）。「おお……」の声が札・名札・ボタンに重ならないか
   // v0.98.7 レビュー：オールインの決着（PC）で、人だかりの声が「あなたの負け」の帯の真ん中に重なった。帯の出るハンドの終わりで声を出し、帯にかからないかを見る
   { key: 'フリー6人_人だかりと勝ち負け', prep: `($('freeSize').value='6',startFree())`, handEnd: true, deal: 32, seed: 1007, showBy: 1, settle: 900, needVfres: true,
-    after: `(CROWD.afterMs=1e7,(()=>{const c=document.querySelector('#table .ltcrowd');if(c)clearTimeout(c._t)})(),crowdSay(CROWD.lines[2]),setTimeout(()=>{const d=document.querySelector('#table > .vfres');if(d&&d._place)d._place()},50))`, measure: 'inner', sel: '#crowdSay' },
+    after: `(CROWD.afterMs=1e7,(()=>{const c=$('crowdSay');if(c)clearTimeout(c._t)})(),crowdSay(CROWD.lines[2]),setTimeout(()=>{const d=document.querySelector('#table > .vfres');if(d&&d._place)d._place()},50))`, measure: 'inner', sel: '#crowdSay' },
   { key: 'フリー6人_人だかり', prep: `($('freeSize').value='6',startFree())`, myTurn: true, street: 'flop', settle: 1400,
     after: `(S.runout=true,render(),S.runout=false,crowdSay(CROWD.lines[1]))`, measure: 'inner', sel: '#crowdSay' },
   // ディーラーの声がほかの部品に重ならないか（v91.2 レビュー）。2026-12-21 から、呼び名つきの決まり文句（「ゲンさん、コール」）は出さない
