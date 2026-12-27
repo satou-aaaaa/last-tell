@@ -165,10 +165,12 @@ jobs:
           APT_KEEP: ${{ runner.temp }}/qa-apt
         run: |
           # 取り置きがあれば、apt を通さず先に dpkg で入れる（このあとの apt はほぼ落とす物が無くなる）
+          # --auto-deconfigure：取り置きの libasound2-data が、機械に入っている古い libasound2t64 を壊す（Breaks）と dpkg が断り、
+          # 半分だけ入って apt も動かなくなった（2026-12-27 #181 winrate 4/4）。一緒に新しくする部品なので、いったん外して入れ直させる
           kept=0
           if compgen -G "$APT_KEEP/*.deb" >/dev/null; then
-            if sudo dpkg -i --skip-same-version "$APT_KEEP"/*.deb >/dev/null; then kept=1; echo "apt の取り置きを入れた（$(find "$APT_KEEP" -name '*.deb' | wc -l) 個）"
-            else echo "::warning::apt の取り置きを入れられなかった。ふだんどおり apt で入れる"; sudo timeout 300 apt-get -f install -y -q || true; fi
+            if sudo dpkg -i --auto-deconfigure --skip-same-version "$APT_KEEP"/*.deb >/dev/null; then kept=1; echo "apt の取り置きを入れた（$(find "$APT_KEEP" -name '*.deb' | wc -l) 個）"
+            else echo "::warning::apt の取り置きを入れられなかった。ふだんどおり apt で入れる"; sudo timeout 300 apt-get update -q || true; sudo timeout 300 apt-get -f install -y -q || true; fi   # 先に update：古い一覧だと要る版が見つからず、関係ない部品まで外そうとした
           fi
           # apt は 1回 5分で打ち切り、3回までやり直す（root の apt を止められるよう sudo timeout）
           apt_try() { for i in 1 2 3; do sudo timeout 300 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 "$@" && return 0; echo "::warning::apt-get $1 が失敗か5分で止まった（$i 回目）。やり直す"; sleep 10; done; return 1; }

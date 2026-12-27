@@ -52,10 +52,12 @@ module.exports = () => {
     if (fs.existsSync(wf)) for (const f of fs.readdirSync(wf).filter(f => /\.ya?ml$/.test(f)))
       fs.readFileSync(path.join(wf, f), 'utf8').split('\n').forEach((line, i) => {
         if (/^\s*#/.test(line)) return;
+        // 取り置きの .deb をまとめて入れる dpkg -i は、古い部品とぶつかっても入れ直せるように（2026-12-27 #181 winrate 4/4 が入れる段階で ❌）
+        if (!/^\s*#/.test(line) && /\bdpkg -i\b/.test(line) && !/--auto-deconfigure/.test(line)) bad.push(`${f}:${i + 1}「dpkg -i に --auto-deconfigure が無い」`);
         for (const seg of line.split(/&&|;/)) if (/\b(npm ci|playwright install)\b/.test(seg) && !/retry\.sh/.test(seg)) bad.push(`${f}:${i + 1}「${seg.trim().slice(0, 60)}」`);
       });
-    items.push({ id: 'unit:ci-install-retry', title: 'CI で npm ci・playwright install をする行は qa/tools/retry.sh を通す（外の配り元の一時的な不調で組ごと ❌ にしない）', ok: fs.existsSync(wf) ? !bad.length : null,
-      detail: !fs.existsSync(wf) ? '.github/workflows が無い（共有フォルダの qa/ から回したとき）' : bad.length ? 'retry.sh を通していない：' + bad.join('、') : '全部 retry.sh を通している' });
+    items.push({ id: 'unit:ci-install-retry', title: 'CI で npm ci・playwright install をする行は qa/tools/retry.sh を通す、取り置きの dpkg -i は --auto-deconfigure（外の配り元の一時的な不調・部品のぶつかりで組ごと ❌ にしない）', ok: fs.existsSync(wf) ? !bad.length : null,
+      detail: !fs.existsSync(wf) ? '.github/workflows が無い（共有フォルダの qa/ から回したとき）' : bad.length ? '直す行：' + bad.join('、') : '全部 retry.sh を通している' });
   }
   return items;
 };

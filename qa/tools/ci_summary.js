@@ -145,9 +145,13 @@ if (process.env.GITHUB_ACTIONS && process.env.GITHUB_REPOSITORY) {
     const iss = raw.filter(i => !i.pull_request);
     if (iss.length) { mainRed = iss.map(i => `#${i.number}「${String(i.title).slice(0, 40)}」`).join('、');
       // PR では、どの Issue も「本文に Closes #番号」か「Issue に人（ボットでない）の書き込み＝直さない理由」が無ければ ❌（v0.98.5 レビュー：#131・#139 と2回、決まりを書いただけでは守られなかった）
-      //   本文を直しても CI は回り直さない（qa.yml の types）ので、Closes は PR を作るときに書く。main への push では ⚠️ のまま
+      //   本文を直しても CI は回り直さない（qa.yml の types）ので、Closes は PR を作るときに書く。あとで書いたら「検査のまとめ」を回し直す。main への push では ⚠️ のまま
       let ev = {}; try { ev = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')) } catch (e) {}
-      const pr = ev.pull_request, body = String(pr && pr.body || ''), unhandled = [];
+      const pr = ev.pull_request, unhandled = []; let body = String(pr && pr.body || '');
+      // 本文は今のものを読む。イベントの本文は PR を作った時（push した時）のままで、あとから Closes を書いて「検査のまとめ」だけ回し直しても ❌ が残った
+      // （2026-12-27 #182：PR を作ったあとで main の Issue #183 が開いた）。読めなければイベントの本文で見る
+      if (pr) try { const a = ['-sfS', '--max-time', '20', '-H', 'Accept: application/vnd.github+json', ...(tok ? ['-H', 'Authorization: Bearer ' + tok] : []), `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/pulls/${pr.number}`];
+        body = String(JSON.parse(require('child_process').execFileSync('curl', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6 })).body || '') } catch (e) {}
       if (pr) for (const i of iss) {
         if (new RegExp(`\\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\\s+#${i.number}\\b`, 'i').test(body)) continue;
         let cm = []; try { for (let pg = 1; pg <= 10; pg++) {   // 書き込みも全ページ読む（100件を超えた理由を見落とさない。CodeRabbit PR #140）

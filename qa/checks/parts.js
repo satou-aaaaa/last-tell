@@ -22,7 +22,9 @@ async function run({ browser, file }) {
           await w(200); if (S.finalHand) fin = 1;
           if (S.result) break;
           if (S.handOver && !$('btnNext').hidden) $('btnNext').click();
-          else if (!S.handOver && S.toAct === 0) { const b = S.released && S.street === 'river' ? $('btnFold') : $('btnCall'); if (b && !b.hidden && !b.disabled) { b.click(); if (b.id === 'btnFold' && !S.players[0].folded) b.click() } }
+          else if (!S.handOver && S.toAct === 0) { // 最後の勝負までは、賭けられたら降りる。ふつうの札で全部コールすると、その前に飛ぶか、残りが少なくて川の前に
+            // オールインになり、降りられずに負けた（2026-12-27 #182 の CI。ゲームの不具合ではなく打ち方のせいの揺れ）
+            const b = (S.released && S.street === 'river') || (!S.finalHand && S.currentBet > S.players[0].bet) ? $('btnFold') : $('btnCall'); if (b && !b.hidden && !b.disabled) { b.click(); if (b.id === 'btnFold' && !S.players[0].folded) b.click() } }
         }
         return { k, fin, res: S.result || '', read: !!S.finalRead, label: chLab(c) };
       }, k);
