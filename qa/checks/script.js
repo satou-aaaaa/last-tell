@@ -73,6 +73,11 @@ async function collect(browser, file) {
         return { r, miss } }, STORY_TABLES);
       if (more.miss.length) raw.push(['検査', `表が無い：${more.miss.join('、')}（STORY_TABLES を直す）`]);
       for (const x of more.r) if (!have.has(x[1])) { have.add(x[1]); raw.push(x) } }
+    // 吹き出しは（しぐさ）を外して出す（sayText）。外した形も英語にできるか見る（2027-01-02：「（トントン）……いや、ベットだ」の訳はあるのに、外した「……いや、ベットだ」が「...いや, Bet だ」になった）。「表 …」は地の文が多いので、頭が（…）の行だけ
+    { const have = new Set(raw.map(x => x[1]));
+      const bare = await page.evaluate(ts => typeof sayText === 'function' ? ts.map(t => sayText(t)) : null, raw.map(x => x[1]));
+      if (!bare) raw.push(['検査', '関数 sayText が無い（吹き出しの（しぐさ）の外し方が変わった。ここを直す）']);
+      else bare.forEach((b, i) => { if (/^表 /.test(raw[i][0]) && !/^（/.test(raw[i][1])) return; if (b && !have.has(b)) { have.add(b); raw.push(['表 しぐさを外した形', b]) } }) }
     // 英語にしたとき、日本語が残る行
     lines = await page.evaluate(raw => raw.map(([who, t]) => { let en = ''; try { en = I18N.tr(t.split('〈主〉').join('Ao').split('〈呼〉').join('Ao')) } catch (e) { en = '' } return [who, t, /[぀-ヿ㐀-鿿]/.test(en)] }), raw);
   } finally { await ctx.close() }
