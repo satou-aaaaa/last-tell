@@ -1,0 +1,5 @@
+branch: claude/project-thread-s8534r
+sha: cba248c05a5110a4903315f357ba8d125d5a059f
+run: https://github.com/satou-aaaaa/last-tell/actions/runs/51189649275
+full: false
+at: 2026-12-22T22:59:00Z

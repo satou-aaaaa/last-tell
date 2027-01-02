@@ -1,0 +1,5 @@
+branch: dependabot/github_actions/actions-bebd1e6136
+sha: 1c356a31d100303c8d90a359d40d5d6bc5335310
+run: https://github.com/satou-aaaaa/last-tell/actions/runs/53197755771
+full: false
+at: 2027-01-01T21:11:54Z

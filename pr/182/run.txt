@@ -1,0 +1,5 @@
+branch: claude/project-thread-nnex31
+sha: b10f69e2e171501ba629dfbf0565cf4ac1173606
+run: https://github.com/satou-aaaaa/last-tell/actions/runs/52084886242
+full: false
+at: 2026-12-27T09:16:58Z

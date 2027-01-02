@@ -1,0 +1,5 @@
+branch: claude/project-thread-fsxfsm
+sha: ec8600b311f2037a31c0acfb551b7b7158a81473
+run: https://github.com/satou-aaaaa/last-tell/actions/runs/53275135504
+full: false
+at: 2027-01-02T09:19:41Z
