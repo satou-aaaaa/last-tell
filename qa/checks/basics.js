@@ -149,6 +149,70 @@ async function allinWords(browser, file) {
   } finally { await ctx.close() }
 }
 
+// 2027-01-02 PC 版から移したもの（勝負の終わりの言葉と印）：2 回めくりの役名と光る札・サイドポットだけで「ブラフを見抜いた！」と言わない・
+// 「同じ強さ」は本当に同じ強さのときだけ・名前のある主人公でも「あなたの勝ち」・2 人同時の脱落の帯・始めの知らせはその通りだけ・はしごの噂と負けの窓
+// 前の検査は「1 回めくりで、1 人が勝つ」道しか見ていなかったので、勝ちが分かれる終わり方・負け方を、画面に出た字で見る（日本語と英語）
+async function endWords(browser, file) {
+  const { ctx, page } = await H.openGame(browser, file, { lite: false });
+  try {
+    if (!(await page.evaluate(() => typeof msgView === 'function'))) return null;
+    await page.evaluate(`($('freeSize').value='4',$('freeRule').value='straddle',startFree())`);
+    await H.startBot(page, { policy: 'call', maxHands: 4 });
+    await page.evaluate(() => { const B = __bot, t = B.tick; B.tick = function () { if (S && S.players && !S.handOver && S.toAct === 0 && !$('controls').hidden) { B.done = true; return } t() }; clearInterval(B.timer); B.timer = setInterval(B.tick, 4) });
+    for (let k = 0; k < 300 && !(await page.evaluate(() => __bot.done)); k++) await page.waitForTimeout(100);
+    return await page.evaluate(async () => {
+      if (!__bot.done) return ['自分の番まで進まなかった'];
+      clearInterval(__bot.timer); const bad = [], P = S.players, wait = ms => new Promise(f => setTimeout(f, ms));
+      const suits = [...new Set(S.deck.map(c => c.s))], mk = t => t.split(' ').map(x => ({ r: { A: 14, K: 13, Q: 12, J: 11 }[x[0]] || +x[0], s: suits[+x[1]] }));
+      const want = (n, got, re) => { if (!re.test(String(got))) bad.push(n + '「' + got + '」') }, not = (n, got, re) => { if (re.test(String(got))) bad.push(n + '「' + got + '」') };
+      const put = (street, board, ps) => { document.querySelectorAll('#table > .vfres').forEach(e => e._dispose && e._dispose());
+        P.forEach((p, i) => { const q = ps[i]; Object.assign(p, { out: false, ante: 0, bet: 0, acted: true, lastAct: '', won: 0, runWon: null, hname2: '', show: false, mucked: false, koSaid: false, score: null, hname: '', folded: !q, total: q ? q[1] : 0, chips: q ? q[2] : 50000, allIn: !!q && !q[2] }); if (q) p.hand = mk(q[0]) });
+        Object.assign(S, { street, board: mk(board), runout: true, reveal: false, toAct: -1, currentBet: 0, handOver: false, result: null, crowdHand: -1, twice: false, twiceBase: null, board2: null, aggr: -1, riverAggr: -1, msg: '' }); if (S.vf) S.vf.res = 0; render() };
+      const band = () => { const v = document.querySelector('#table > .vfres'); return v ? v.innerText.replace(/\n/g, ' ') : '帯なし' }, line = () => $('resultText').textContent;
+      const lit = () => ({ hand: document.querySelectorAll('#mine .card.win').length, b1: [...$('boardCards').children].map(e => +e.classList.contains('win')).join(''), b2: [...$('board2').children].map(e => +e.classList.contains('win')).join('') });
+      const B = 'K0 K1 72 43 20', name0 = P[0].name, LD = '7枚のうち一番強い5枚で比べます。';
+      // 1. ハンドの始めの知らせ：説明つきで、その通りだけ。ストラドルの人と額は、打つ前の 1 行に
+      S.handOver = false; S.street = 'preflop'; S.msg = 'この店のルール：ストラドル'; render(); want('店のルールに説明が無い', $('msg').textContent, /^この店のルール：ストラドル（BBの次の人/);
+      for (const h in HOUSE) if (!RULE_WORDS[HOUSE[h].name]) bad.push('説明の無い店のルール「' + HOUSE[h].name + '」');
+      for (const t of ['この店のルール：ストラドル', P[1].name + 'がストラドル（4,000）']) { S.street = 'preflop'; S.msg = t; render(); want('始めの知らせがプリフロップで出ない', $('msg').textContent, /ストラドル/); S.street = 'flop'; render(); not('始めの知らせがフロップでも残る', $('msg').textContent, /ストラドル/) }
+      { const k = P.findIndex((p, i) => i > 0 && i !== S.sbI && i !== S.bbI), o = { ...P[k] }, sd = S.strdl; Object.assign(P[k], { bet: 4000, lastAct: 'ストラドル 4,000', folded: false }); S.street = 'preflop'; S.strdl = 4000; S.bl = { h: S.handNo, a: [] }; S.msg = ''; S.toAct = 0; render();
+        want('ストラドルの人と額が、打つ前の 1 行に無い', $('blRecap') ? $('blRecap').innerText.replace(/\n/g, ' ') : '無い', /ストラドル\s*4,000/); Object.assign(P[k], o); S.strdl = sd }
+      // 2. 2 回めくり：回ごとの勝った人と役、両方の回の札が光る。名前のある主人公でも「あなた」
+      P[0].name = 'タロウ';
+      const twice = async (ps, tail) => { put('river', B, ps); S.twice = true; S.twiceBase = S.board.slice(0, 3); S.deck.push(...mk(tail)); showdown(); await wait(400) };
+      await twice([['A2 A1', 20000, 0], ['Q3 Q1', 20000, 0]], 'Q2 51');   // 1 回目は A のツーペア、2 回目（5・Q）は Q のフルハウス
+      want('2 回めくりの結果', line(), /^1回目：あなた（ツーペア）\n2回目：[^（]+（フルハウス）$/); { const r = document.createRange(), e = $('resultText'); r.selectNodeContents(e); const n = new Set([...r.getClientRects()].filter(c => c.width > 1).map(c => Math.round(c.top))).size; if (n !== 2) bad.push('2 回めくりの結果が回ごとの 2 行でない（' + n + ' 行）') }
+      want('2 回めくりの帯', band(), /1回目：あなた（ツーペア）.*2回目：.+（フルハウス）/);
+      { const l = lit(); if (l.hand !== 2 || l.b1 !== '11100' || l.b2 !== '00001') bad.push('2 回めくりの光る札 ' + JSON.stringify(l)) }
+      tipShow('showdown'); want('光る札が 5 枚より多いときの案内', $('tipLine') ? $('tipLine').textContent : '無い', new RegExp('^' + LD + '光った札')); tipHide();
+      if (msgChopped()) bad.push('2 回めくりを「同じ強さ」と言う');
+      await twice([['A2 A1', 20000, 0], ['Q3 J1', 20000, 0]], '52 61'); want('2 回とも勝った帯', band(), /あなたの勝ち.*1回目：あなた（ツーペア）.*2回目：あなた（ツーペア）/); want('2 回とも勝った結果', line(), /^1回目：あなた（ツーペア）\n2回目：あなた（ツーペア）$/);
+      await twice([['Q2 J2', 20000, 0], ['A3 A1', 20000, 0]], '52 61'); want('2 回とも負けた帯', band(), /あなたの負け.*1回目：.+（ツーペア）/);
+      // 3. 「ブラフを見抜いた！」・「同じ強さ」・「あなたの勝ち」
+      const end = async ps => { put('river', B, ps); S.aggr = 1; S.readMsg = true; showdown(); await wait(300) };
+      await end([['A2 A1', 20000, 20000], ['Q3 J1', 20000, 20000]]); want('主なポットを取った結果', line() + '｜' + band(), /^ブラフを見抜いた！｜あなたの勝ち/);
+      { for (const k in S.nmSeen) S.nmSeen[k].until = 0; render(); const nm = i => { const e = document.querySelector('#plate' + i + ' .nm'); return e && e.getClientRects().length ? e.textContent : '' };   // 動いた時の 1.8 秒が過ぎたあと
+        if (!nm(1).includes(who(P[1].name))) bad.push('札を開いた人の名前が名札に無い「' + nm(1) + '」'); if (nm(2)) bad.push('降りた人の名前まで出たまま「' + nm(2) + '」') }
+      tipShow('showdown'); want('光る札が 5 枚のときの案内', $('tipLine') ? $('tipLine').textContent : '無い', new RegExp('^' + LD + '光った5枚')); tipHide();
+      await end([['A3 32', 20000, 20000], ['71 73', 6000, 0], ['Q3 J2', 20000, 20000]]); want('サイドポットだけ取った帯', band(), /サイドポット：あなた/); not('サイドポットだけなのに', line(), /見抜いた/); if (msgChopped()) bad.push('主なポットとサイドポットを「同じ強さ」と言う');
+      await end([['A2 31', 10000, 20000], ['A3 32', 10000, 20000]]); if (!msgChopped()) bad.push('同じ強さの分け合いを見つけられない');
+      P[0].name = name0;
+      // 4. トーナメントで 2 人が一度に飛ぶ：1 枚の帯に 2 人の名前
+      { const lv = CFG.levels; CFG.levels = lv || [[1000, 2000]]; put('river', B, [['A2 A1', 20000, 20000], ['Q3 J1', 20000, 0], ['Q2 J2', 20000, 0]]); showdown(); CFG.levels = lv;
+        const t = $('cutin').hidden ? '帯なし' : $('cutin').querySelector('.ctext').innerText.replace(/\n/g, ' '); for (const i of [1, 2]) if (!t.includes(who(P[i].name))) bad.push('2 人の脱落の帯に「' + who(P[i].name) + '」が無い：' + t) }
+      // 5. 英語：日本語が残らない
+      for (const t of ['1回目：あなた（ツーペア）　2回目：ケンジ（フルハウス）', LD + '光った札が勝った役です', ...Object.values(RUMOR_WORDS).map(w => `ケンジさん、強い手のときは${w}って噂だよ`), ...Object.keys(RULE_WORDS).map(k => `この店のルール：${k}（${RULE_WORDS[k]}）`)]) { I18N.set('en'); const e = tr(t); I18N.set('ja'); not('英語に日本語が残る', e, /[ぁ-んァ-ヶ一-龠]/) }
+      // 6. はしご：噂の文と、負けの窓は 1 つ（押さなくても結果まで出る）
+      for (const n in TELLS) if (TELLS[n].strong && !RUMOR_WORDS[TELLS[n].strong.cue] && CHAPTERS.slice(0, 6).some(c => c.opps.some(o => o.name === n))) bad.push('噂の言葉が無いクセ「' + n + '」');
+      startRun(); await wait(100); $('runBox').hidden = true; RUN.lessons = ['rumor']; let rumor = ''; { const o = playScene; playScene = (c, l, go) => { rumor = l[0][1]; go() }; for (let k = 0; k < 20 && !rumor; k++) runTable(); playScene = o }
+      want('噂の文', rumor, /^.+さん、強い手のときは[^「」]+って噂だよ$/);
+      $('runBox').hidden = true; S.handOver = true; S.street = 'showdown'; S.result = 'lose'; S.players[0].chips = 0; render();
+      for (let k = 0; k < 40 && $('runBox').hidden; k++) await wait(100);
+      want('はしごで負けたあとの窓', $('runBox').hidden ? '出ない' : $('runBox').innerText.replace(/\n/g, ' '), /1テーブル目で、チップがなくなった.*回ったテーブル/);
+      return bad.concat(__qa.errors.slice(0, 2)) });
+  } finally { await ctx.close() }
+}
+
 // 2026-12-27 PC 版から移したもの（ハンドの終わり）：ジンの赤ペンが、まだ名乗っていない相手を本当の名前で呼ばない・
 // チップの音が額で変わり、分けるポットは一人ずつ鳴る・フリー対戦の終わりに「対局のまとめ」
 // 名前は決まった所だけ見ると別の道から漏れるので、打っている間ずっと、画面に見えている字の全部（ハンドの記録・クセの記録も）で探す（吹き出しの中身も）
@@ -225,8 +289,10 @@ async function run({ browser, file, quick }) {
     if (r) items.push({ id: 'basic:allin-words', title: 'オールインのまわり：全部のコールの字と確かめ・返す分とポットの額・引き分けとサイドポットの帯・小さいポットで声を出さない', status: r.length ? 'fail' : 'ok', detail: r.length ? r.join(' / ') : '6場面すべて期待どおり' }) }
   { let r; try { r = await handEnd(browser, file) } catch (e) { r = ['測れなかった：' + e.message] }
     if (r) items.push({ id: 'basic:hand-end', title: 'ハンドの終わり：名乗っていない相手の名前が漏れない・チップの音は額で変わる・薄いボタンに前の額を残さない・対局のまとめ', status: r.length ? 'fail' : 'ok', detail: r.length ? r.join(' / ') : 'すべて期待どおり' }) }
+  { let r; try { r = await endWords(browser, file) } catch (e) { r = ['測れなかった：' + e.message] }
+    if (r) items.push({ id: 'basic:end-words', title: '勝負の終わりの言葉：2回めくりの役名と光る札・「ブラフを見抜いた！」「同じ強さ」の条件・2人の脱落・はしごの噂と負けの窓', status: r.length ? 'fail' : 'ok', detail: r.length ? r.join(' / ') : '日本語・英語で違反0' }) }
   const errs = [...new Set(res.flatMap(r => [...(r.errs || []), ...(r.errors || [])]))];
   if (errs.length) items.push({ id: 'basic:probe-errors', title: 'ルールの基本を確かめている間のエラー', status: 'fail', detail: errs.slice(0, 3).join(' / ') });
   return { name: 'ルールの基本（ノーリミットホールデム）', items };
 }
-module.exports = { run, EVAL, allinWords, handEnd };
+module.exports = { run, EVAL, allinWords, handEnd, endWords };
