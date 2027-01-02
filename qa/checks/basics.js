@@ -199,7 +199,10 @@ async function endWords(browser, file) {
       P[0].name = name0;
       // 4. トーナメントで 2 人が一度に飛ぶ：1 枚の帯に 2 人の名前
       { const lv = CFG.levels; CFG.levels = lv || [[1000, 2000]]; put('river', B, [['A2 A1', 20000, 20000], ['Q3 J1', 20000, 0], ['Q2 J2', 20000, 0]]); showdown(); CFG.levels = lv;
-        const t = $('cutin').hidden ? '帯なし' : $('cutin').querySelector('.ctext').innerText.replace(/\n/g, ' '); for (const i of [1, 2]) if (!t.includes(who(P[i].name))) bad.push('2 人の脱落の帯に「' + who(P[i].name) + '」が無い：' + t) }
+        const t = $('cutin').hidden ? '帯なし' : $('cutin').querySelector('.ctext').innerText.replace(/\n/g, ' '); for (const i of [1, 2]) if (!t.includes(who(P[i].name))) bad.push('2 人の脱落の帯に「' + who(P[i].name) + '」が無い：' + t);
+        // 縦の狭い画面で「残り／2人」と折れない（帯の箱を狭めて、どの幅でも同じ行に。2027-01-02）
+        const c = $('cutin'), pe = c.querySelector('.ctext p'), h0 = c.hidden; c.hidden = false; const rows = re => { const w = document.createTreeWalker(pe, NodeFilter.SHOW_TEXT), ys = new Set(); for (let n; (n = w.nextNode());) { const m = re.exec(n.data); if (!m) continue; const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); for (const q of r.getClientRects()) if (q.width > 1) ys.add(Math.round(q.top)) } return ys.size };
+        for (let w = 300; w >= 90; w -= 10) { pe.style.width = w + 'px'; const k = rows(/残り\s*\d+\s*人/); if (k !== 1) { bad.push('脱落の帯の「残り○人」が幅 ' + w + 'px で ' + k + ' 行に折れる：' + pe.textContent); break } } pe.style.width = ''; c.hidden = h0 }
       // 5. 英語：日本語が残らない
       for (const t of ['1回目：あなた（ツーペア）　2回目：ケンジ（フルハウス）', LD + '光った札が勝った役です', ...Object.values(RUMOR_WORDS).map(w => `ケンジさん、強い手のときは${w}って噂だよ`), ...Object.keys(RULE_WORDS).map(k => `この店のルール：${k}（${RULE_WORDS[k]}）`)]) { I18N.set('en'); const e = tr(t); I18N.set('ja'); not('英語に日本語が残る', e, /[ぁ-んァ-ヶ一-龠]/) }
       // 6. はしご：噂の文と、負けの窓は 1 つ（押さなくても結果まで出る）

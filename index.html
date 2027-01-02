@@ -488,7 +488,7 @@ button.act:disabled{opacity:.3}
 .cutin .ctext{display:grid;gap:2px;padding-right:12px;color:#fff}
 .cutin .ctext b{font-family:var(--display);font-size:1.6rem}
 .cutin .ctext span{font-family:var(--num);letter-spacing:.3em;color:var(--gold);font-size:.9rem}
-.cutin .ctext p{margin:0;font-weight:900;line-height:1.5}
+.cutin .ctext p{margin:0;font-weight:900;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}   /* 折るなら「！　」の所で（縦画面で「残り／2人」と折れた。2027-01-02） */
 .cutin.go .band{animation:cut 1.8s cubic-bezier(.2,.9,.2,1) forwards}
 @keyframes cut{0%{transform:translateX(110%)}18%{transform:translateX(0)}80%{transform:translateX(0);opacity:1}100%{transform:translateX(-110%);opacity:.6}}
 @media (prefers-reduced-motion:reduce){.bust,.bust .body,.bust.think .av,.av .eyes,.chipwrap.slide{animation:none}.cutin.go .band{animation:none}}
@@ -12747,7 +12747,7 @@ LT.on('endHand',()=>{try{
   ko.forEach(p=>{p.koSaid=true;log(`${p.name}が脱落（残り ${left} 人）`)});
   // 同じハンドで 2 人以上飛んだら 1 枚の帯にまとめる（1 人ずつ同じ帯に書くと、前の人の名前が見えないまま消えた。PC 版 knockout.gd）
   const c=$('cutin');if(c){c.querySelector('.cav').innerHTML=avatar(ko[0].name,'sad');
-    c.querySelector('.ctext').innerHTML=`<b>${ko.map(p=>esc(tr(who(p.name)))).join('・')}</b><span>${esc(tr('脱落'))}</span><p>${esc(tr(byMe?`あなたが飛ばした！　残り ${left} 人`:`残り ${left} 人`))}</p>`;
+    c.querySelector('.ctext').innerHTML=`<b>${ko.map(p=>esc(tr(who(p.name)))).join('・')}</b><span>${esc(tr('脱落'))}</span><p>${esc(tr(byMe?`あなたが飛ばした！　残り ${left} 人`:`残り ${left} 人`)).replace(/残り (\d+) 人/,'残り\u00a0$1\u00a0人')}</p>`;
     c.hidden=false;c.classList.remove('go');void c.offsetWidth;c.classList.add('go');setTimeout(()=>{c.hidden=true},1800)}
   try{Sound.sfx('chip')}catch(e){}
   try{dealerSay(ko.length===1&&knownName(ko[0].name)?`${ko[0].name}さん、ここまでです`:'ここまでです。お疲れさまでした')}catch(e){}
