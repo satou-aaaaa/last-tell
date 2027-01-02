@@ -10,10 +10,13 @@ const FIRST = { 'ジン': '俺', 'ハヤト': '俺', 'クロウ': '私', 'ゲン
 const FP = ['俺', '僕', '私', 'わたし', 'あたし', 'わし'];
 // 呼び方の決まり（言ってはいけない言い方）
 const NEVER = [
-  ['ハヤト', /師匠/, 'ハヤトはジンを「師匠」と呼ばない'],
+  ['ハヤト', /(?<!お前の)師匠/, 'ハヤトはジンを「師匠」と呼ばない'],   // 「お前の師匠」は第五部の主人公（タロウ）の師匠＝二代目のことで、ジンではない（2027-01-02）
   ['クロウ', /俺|お前|だろ[！!]?$/, 'クロウは丁寧語を崩さない'],
   ['ジン', /〈主〉/, 'ジンは主人公の名前を呼ばない（第7章の「一人前だ」のあとだけ）'],
 ];
+// 英語に訳せるかを、話す人の名前に関わらず全部見る物語の表（地の文・知らない人の台詞も）。正規表現の [話す人, 台詞] だけでは、
+//   話す人が空の行と、ここに名前の無い人（クロダ）の行を数えず、章の地の文が日本語まじりのまま残っていた（2027-01-02）
+const STORY_TABLES = ['CHAPTERS', 'PART2', 'PARTX', 'EPILOGUE', 'DUEL', 'OUTRO_ALT59', 'DOOR_DAYS', 'PREVIEW', 'INTRO', 'PROFILE', 'PROTECTORS', 'CONFRONT_HIT'];
 const LONG = 70; // 吹き出しで3行を超えそうな長さ
 
 // ゲームのファイルから台詞を全部取り出す：[話す人, 日本語, 英語にしたとき日本語が残るか]（lines_diff.js も使う）
@@ -30,7 +33,11 @@ async function collect(browser, file) {
     const set = new Set(speakers);
     const re = /\[\s*(['"])([^'"\]\n]{1,8})\1\s*,\s*(['"])((?:(?!\3)[^\n]){2,400})\3\s*\]/g;
     const raw = []; let m;
-    while ((m = re.exec(src))) if (set.has(m[2])) raw.push([m[2], m[4].replace(/\\(['"])/g, '$1')]);
+    // 後ろの __gs(表, …) で丸ごと差し替えた表の、もう画面に出ない古い行は数えない（2027-01-02：訳せない 36 件のうち 21 件が、消えたはずの台詞だった）
+    const live = await page.evaluate(names => { const r = {}; for (const n of names) try { r[n] = JSON.stringify((0, eval)(n)) } catch (e) {} return r }, [...new Set([...late.matchAll(/__gs\((\w+),/g)].map(x => x[1]))]);
+    const heads = [...src.matchAll(/^(?:const|let|var) (\w+)\s*=/gm)]; let hi = -1;
+    const dead = (at, t) => { while (hi + 1 < heads.length && heads[hi + 1].index < at) hi++; const j = hi >= 0 && live[heads[hi][1]]; return !!j && !j.includes(JSON.stringify(t).slice(1, -1)) };
+    while ((m = re.exec(src))) if (set.has(m[2])) { const t = m[4].replace(/\\(['"])/g, '$1'); if (!dead(m.index, t)) raw.push([m[2], t]) }
     if (late) { const cnt = {}; raw.forEach(([w, t]) => cnt[w + '\u0000' + t] = (cnt[w + '\u0000' + t] || 0) + 1); re.lastIndex = 0; const lc = {};
       while ((m = re.exec(late))) if (set.has(m[2])) { const t = m[4].replace(/\\(['"])/g, '$1'), k = m[2] + '\u0000' + t; lc[k] = (lc[k] || 0) + 1; if (lc[k] > (cnt[k] || 0)) raw.push([m[2], t]) } }
     // 章の扉の添え文 {door:1,cap:'…'}（改善提案 第5回 §1。v83 で追加）
@@ -58,6 +65,14 @@ async function collect(browser, file) {
       if (typeof twLine === 'function' && typeof TW_CUE_WORD !== 'undefined') { const keep = S;
         try { for (const c of Object.keys(TW_CUE_WORD).concat(['?'])) for (const [w, v] of [[1, 1], [2, 1], [1, 2], [2, 2], [1, 0], [2, 0], [0, 1], [0, 2]]) { S = { tw: { won: w, saved: v, cue: { [c]: 1 } } }; const t = twLine(); if (t && !r.some(x => x[1] === t)) r.push(['ジン', t]) } } finally { S = keep } }
     } catch (e) {} return r }));
+    // 物語の表の字を全部（同じ字がもうあれば足さない）。英語の抜けだけに使うので、話す人は「表 ○○」にする
+    { const have = new Set(raw.map(x => x[1]));
+      const more = await page.evaluate(names => { const r = [], miss = [], JP = /[぀-ヿ㐀-鿿]/;
+        for (const n of names) { let v; try { v = (0, eval)(n) } catch (e) { miss.push(n); continue }
+          (function w(o, d) { if (typeof o === 'string') { if (JP.test(o) && !o.startsWith('__fn__')) r.push(['表 ' + n, o]) } else if (o && typeof o === 'object' && d < 12) for (const k of Object.keys(o)) if (!/^_|^(note|noact)$/.test(k)) w(o[k], d + 1) })(v, 0) }
+        return { r, miss } }, STORY_TABLES);
+      if (more.miss.length) raw.push(['検査', `表が無い：${more.miss.join('、')}（STORY_TABLES を直す）`]);
+      for (const x of more.r) if (!have.has(x[1])) { have.add(x[1]); raw.push(x) } }
     // 英語にしたとき、日本語が残る行
     lines = await page.evaluate(raw => raw.map(([who, t]) => { let en = ''; try { en = I18N.tr(t.split('〈主〉').join('Ao').split('〈呼〉').join('Ao')) } catch (e) { en = '' } return [who, t, /[぀-ヿ㐀-鿿]/.test(en)] }), raw);
   } finally { await ctx.close() }
@@ -72,7 +87,7 @@ async function run({ browser, file, baseline }) {
     const own = FIRST[who];
     if (own) { const s = strip(t), other = FP.filter(w => w !== own && s.includes(w) && !(own === 'わたし' && w === 'わし') && !(own === 'あたし' && w === 'わし')); if (other.length) voice.push(`${who}「${t.slice(0, 40)}」（${other.join('・')}）`) }
     for (const [w, re, why] of NEVER) if (who === w && re.test(strip(t))) never.push(`${who}「${t.slice(0, 40)}」（${why}）`);
-    if (t.length > LONG) long.push(`${who}「${t.slice(0, 30)}…」${t.length}字`);
+    if (t.length > LONG && !who.startsWith('表 ')) long.push(`${who}「${t.slice(0, 30)}…」${t.length}字`);
     if (jp) enMiss.push(`${who}「${t.slice(0, 40)}」`);
   }
   const cnt = {}; lines.forEach(([w, t]) => { const k = `${w}「${t.slice(0, 40)}」`; cnt[k] = (cnt[k] || 0) + 1 });
