@@ -142,7 +142,14 @@ if (process.env.GITHUB_ACTIONS && process.env.GITHUB_REPOSITORY) {
       const a = ['-sfS', '--max-time', '20', '-H', 'Accept: application/vnd.github+json', ...(tok ? ['-H', 'Authorization: Bearer ' + tok] : []), `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/issues?labels=ci-failure&state=open&per_page=100&page=${pg}`];
       const page = JSON.parse(require('child_process').execFileSync('curl', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6 }));   // 100件の本文が 1MB（既定）を超えても読めるように（CodeRabbit PR #125）
       raw.push(...page); if (page.length < 100) break }
-    const iss = raw.filter(i => !i.pull_request);
+    let iss = raw.filter(i => !i.pull_request);
+    // 直った後に閉じ残った Issue は数えない（qa/lib/main_red.js）。実行の一覧を読めなければ今までどおり全部数える。
+    //   この仕事の鍵には actions の権限が無いので、断られたら鍵なしで読む（公開リポジトリ）
+    if (iss.length) for (const auth of tok ? [['-H', 'Authorization: Bearer ' + tok], []] : [[]]) try {
+      const a = ['-sfS', '--max-time', '20', '-H', 'Accept: application/vnd.github+json', ...auth, `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/actions/runs?branch=main&status=completed&per_page=100`];
+      const fixed = require('../lib/main_red').fixedIssues(iss, JSON.parse(require('child_process').execFileSync('curl', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64e6 })).workflow_runs);
+      if (fixed.length) console.log(`main はもう ✅ なので数えない Issue：#${fixed.join('、#')}`);
+      iss = iss.filter(i => !fixed.includes(i.number)); break } catch (e) {}
     if (iss.length) { mainRed = iss.map(i => `#${i.number}「${String(i.title).slice(0, 40)}」`).join('、');
       // PR では、どの Issue も「本文に Closes #番号」か「Issue に人（ボットでない）の書き込み＝直さない理由」が無ければ ❌（v0.98.5 レビュー：#131・#139 と2回、決まりを書いただけでは守られなかった）
       //   本文を直しても CI は回り直さない（qa.yml の types）ので、Closes は PR を作るときに書く。あとで書いたら「検査のまとめ」を回し直す。main への push では ⚠️ のまま
